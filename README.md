@@ -4,7 +4,7 @@
 
 **The Ultimate Social Deduction Game for Kurdish Speakers**
 
-<a href="https://sixurr.netlify.app">
+<a href="[https://sixurr.netlify.app](https://spy-game-6b2ddlwdd-abdulhadiofficial84-1860s-projects.vercel.app)">
   <img src="https://img.shields.io/badge/PLAY_LIVE_DEMO-Click_Here_To_Start-2563eb?style=for-the-badge&logo=rocket&logoColor=white" alt="Play Now" height="50" />
 </a>
 
@@ -15,7 +15,7 @@
 
 <br/>
 
-**[Sixur Game](https://sixurr.netlify.app)** brings the thrill of *Spyfall* to your gathering. Tailored specifically with Kurdish culture, language, and humor in mind. 
+**[Sixur Game]([https://sixurr.netlify.app](https://spy-game-6b2ddlwdd-abdulhadiofficial84-1860s-projects.vercel.app))** brings the thrill of *Spyfall* to your gathering. Tailored specifically with Kurdish culture, language, and humor in mind. 
 It is a mobile-first Progressive Web App (PWA) designed for seamless play on any device.
 
 [Report Bug](https://github.com/abdulhadikamaran/Spy-Game/issues) · [Request Feature](https://github.com/abdulhadikamaran/Spy-Game/issues)
