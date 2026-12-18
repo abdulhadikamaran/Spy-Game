@@ -1,26 +1,42 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useGameStore } from "../../store/gameStore";
-import { Plus, X } from "../ui/CustomIcon";
+import { Check, Plus, X } from "../ui/CustomIcon";
 import { ku } from "../ui/Design";
 import { usePreferences } from "../../store/preferencesStore";
+import { createTapRouter } from "../../lib/tapAction";
+
 export const LobbyPlayers: React.FC = () => {
   const players = useGameStore((s) => s.players),
     add = useGameStore((s) => s.addPlayer),
-    remove = useGameStore((s) => s.removePlayer);
+    remove = useGameStore((s) => s.removePlayer),
+    removeRecent = useGameStore((s) => s.removeRecentPlayer);
   const [name, setName] = useState("");
   const recent = useGameStore((s) => s.recentPlayers);
   const inputRef = useRef<HTMLInputElement>(null);
   const [feedback, setFeedback] = useState("");
-  const quickNames = recent
-    .filter(
-      (saved) =>
-        !players.some(
-          (player) =>
-            player.name.toLocaleLowerCase() === saved.toLocaleLowerCase(),
-        ),
-    )
-    .slice(0, 3);
+
+  const tapRouter = useMemo(
+    () =>
+      createTapRouter<string>(
+        (saved) => {
+          const current = useGameStore
+            .getState()
+            .players.find(
+              (p) => p.name.toLocaleLowerCase() === saved.toLocaleLowerCase(),
+            );
+          if (current) remove(current.id);
+          else add(saved);
+        },
+        (saved) => {
+          removeRecent(saved);
+        },
+      ),
+    [add, remove, removeRecent],
+  );
+
+  useEffect(() => () => tapRouter.cancel(), [tapRouter]);
+
   useEffect(() => {
     if (!feedback) return;
     const timer = setTimeout(() => {
@@ -89,23 +105,31 @@ export const LobbyPlayers: React.FC = () => {
           <Plus size={22} strokeWidth={2.2} />
         </button>
       </form>
-      {quickNames.length > 0 && (
+      {recent.length > 0 && (
         <div
           className="quick-player-add"
           role="group"
           aria-label="یاریزانانی پێشوو"
         >
-          {quickNames.map((saved) => (
-            <button
-              key={saved}
-              aria-label={`زیادکردنی خێرای ${saved}`}
-              title={saved}
-              onClick={() => add(saved)}
-            >
-              <Plus size={13} />
-              <span>{saved}</span>
-            </button>
-          ))}
+          {recent.map((saved) => {
+            const isActive = players.some(
+              (player) =>
+                player.name.toLocaleLowerCase() === saved.toLocaleLowerCase(),
+            );
+            return (
+              <button
+                key={saved}
+                type="button"
+                aria-pressed={isActive}
+                aria-label={`${saved} — یەک کرتە بۆ چالاککردن، دوو کرتە بۆ سڕینەوە`}
+                title={saved}
+                onClick={() => tapRouter.tap(saved)}
+              >
+                {isActive ? <Check size={13} /> : <Plus size={13} />}
+                <span>{saved}</span>
+              </button>
+            );
+          })}
         </div>
       )}
       <div
@@ -132,7 +156,10 @@ export const LobbyPlayers: React.FC = () => {
               </span>
               <button
                 aria-label={`سڕینەوەی ${p.name}`}
-                onClick={() => { setFeedback(""); remove(p.id); }}
+                onClick={() => {
+                  setFeedback("");
+                  remove(p.id);
+                }}
               >
                 <X size={14} />
               </button>

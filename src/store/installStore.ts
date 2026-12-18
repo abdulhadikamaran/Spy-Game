@@ -5,16 +5,20 @@ export interface InstallEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 export type InstallPlatform = "android" | "ios" | "desktop";
-export const INSTALL_GUIDE_KEY = "sixur-install-guide-seen-v1";
+
 export function shouldOfferInstallGuide(
   platform: InstallPlatform,
   installed: boolean,
   blocked: boolean,
   open: boolean,
-  seen: boolean,
+  dismissed: boolean,
+  hasDeferred: boolean,
 ): boolean {
-  return platform !== "desktop" && !installed && !blocked && !open && !seen;
+  if (installed || blocked || open || dismissed) return false;
+  if (platform === "android") return hasDeferred;
+  return platform === "ios";
 }
+
 export function detectInstallPlatform(
   userAgent: string,
   platform: string,
@@ -27,24 +31,12 @@ export function detectInstallPlatform(
     return "ios";
   return /Android/i.test(userAgent) ? "android" : "desktop";
 }
-export function hasSeenInstallGuide(): boolean {
-  try {
-    return localStorage.getItem(INSTALL_GUIDE_KEY) === "true";
-  } catch {
-    return false;
-  }
-}
-function markGuideSeen() {
-  try {
-    localStorage.setItem(INSTALL_GUIDE_KEY, "true");
-  } catch {
-    /* Help still works without storage. */
-  }
-}
+
 interface InstallState {
   platform: InstallPlatform;
   installed: boolean;
   guideOpen: boolean;
+  dismissed: boolean;
   deferred: InstallEvent | null;
   busy: boolean;
   message: string;
@@ -53,26 +45,31 @@ interface InstallState {
   markInstalled: () => void;
   install: () => Promise<void>;
 }
+
 export const useInstallStore = create<InstallState>((set, get) => ({
   platform: "desktop",
   installed: false,
   guideOpen: false,
+  dismissed: false,
   deferred: null,
   busy: false,
   message: "",
   openGuide: () => {
     if (!get().installed) {
-      markGuideSeen();
       set({ guideOpen: true, message: "" });
     }
   },
   closeGuide: () => {
-    markGuideSeen();
-    set({ guideOpen: false });
+    set({ guideOpen: false, dismissed: true });
   },
   markInstalled: () => {
-    markGuideSeen();
-    set({ installed: true, guideOpen: false, deferred: null, busy: false });
+    set({
+      installed: true,
+      guideOpen: false,
+      dismissed: true,
+      deferred: null,
+      busy: false,
+    });
   },
   install: async () => {
     const event = get().deferred;
@@ -81,10 +78,13 @@ export const useInstallStore = create<InstallState>((set, get) => ({
     try {
       await event.prompt();
       const choice = await event.userChoice;
-      if (choice.outcome === "accepted") set({ guideOpen: false });
-      else set({ message: "دەتوانیت دواتر لە ڕێکخستنەکان دامەزرێنیت." });
+      if (choice.outcome === "accepted") {
+        set({ guideOpen: false, dismissed: true });
+      } else {
+        set({ message: "دەتوانیت دواتر لە ڕێکخستنەکان دامەزرێنیت." });
+      }
     } catch {
-      set({ message: "لە مێنیوی وێبگەڕەکەوە ئەم هەنگاوانە جێبەجێ بکە." });
+      set({ message: "لە مێنیوی وێبگەڕەکەوە (⋮) بژاردەی Install app هەڵبژێرە." });
     } finally {
       set({ busy: false });
     }

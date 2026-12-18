@@ -31,7 +31,6 @@ const {
   detectInstallPlatform,
   shouldOfferInstallGuide,
   useInstallStore: store,
-  hasSeenInstallGuide,
   usePreferences,
 } = await import(
   `data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString("base64")}`
@@ -64,27 +63,34 @@ test("detects Android, iPhone and desktop-mode iPad without treating a Mac as iP
     "desktop",
   );
 });
-test("automatic help is mobile-first-visit only, never over another dialog or installed app", () => {
+test("automatic prompt shows every visit until installed or dismissed for the session; Android requires deferred event", () => {
   assert.equal(
-    shouldOfferInstallGuide("android", false, false, false, false),
+    shouldOfferInstallGuide("android", false, false, false, false, true),
     true,
   );
   assert.equal(
-    shouldOfferInstallGuide("ios", false, false, false, false),
+    shouldOfferInstallGuide("android", false, false, false, false, false),
+    false,
+  );
+  assert.equal(
+    shouldOfferInstallGuide("ios", false, false, false, false, false),
     true,
   );
   for (const args of [
-    ["desktop", false, false, false, false],
-    ["android", true, false, false, false],
-    ["ios", false, true, false, false],
-    ["ios", false, false, true, false],
-    ["ios", false, false, false, true],
+    ["desktop", false, false, false, false, true],
+    ["android", true, false, false, false, true],
+    ["ios", false, true, false, false, false],
+    ["ios", false, false, true, false, false],
+    ["ios", false, false, false, true, false],
   ])
     assert.equal(shouldOfferInstallGuide(...args), false);
   store.getState().openGuide();
-  assert.equal(hasSeenInstallGuide(), true);
+  assert.equal(store.getState().guideOpen, true);
+  assert.equal(store.getState().dismissed, false);
   store.getState().closeGuide();
   assert.equal(store.getState().guideOpen, false);
+  assert.equal(store.getState().dismissed, true);
+  assert.equal(memory.has("sixur-install-guide-seen-v1"), false);
   store.getState().openGuide();
   assert.equal(store.getState().guideOpen, true); // Manual Settings entry remains available.
 });

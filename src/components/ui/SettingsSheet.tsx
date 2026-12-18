@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { themes, usePreferences } from "../../store/preferencesStore";
 import { useGameStore } from "../../store/gameStore";
-import { CloseButton, ku } from "./Design";
+import { CloseButton } from "./Design";
 import { CustomIcon } from "./CustomIcon";
 import { useInstallStore } from "../../store/installStore";
 
@@ -17,12 +17,8 @@ export function SettingsSheet({
   const theme = usePreferences((s) => s.theme);
   const effects = usePreferences((s) => s.effects);
   const motion = usePreferences((s) => s.motion);
-  const recent = useGameStore((s) => s.recentPlayers);
-  const players = useGameStore((s) => s.players);
   const spyGuessEnabled = useGameStore((s) => s.settings.spyGuessEnabled);
   const installed = useInstallStore((s) => s.installed);
-  const [undoNames, setUndoNames] = useState<string[] | null>(null);
-  const [notice, setNotice] = useState("");
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement;
@@ -175,84 +171,6 @@ export function SettingsSheet({
               پێش ئاشکراکردن، تیمی سیخوڕ یەک هەوڵی هاوبەش بۆ گومانی وشەکە دەدات.
               ئەگەر ڕاست بێت، دەباتەوە.
             </p>
-          </section>
-          <section className="settings-section" aria-labelledby="history-title">
-            <div className="settings-section-heading">
-              <h3 id="history-title">ناوە پاشەکەوتکراوەکان</h3>
-              <span>{ku(recent.length)}</span>
-            </div>
-            {recent.length ? (
-              <>
-                <div className="saved-names">
-                  {recent.map((name) => {
-                    const exists = players.some(
-                      (player) => player.name === name,
-                    );
-                    return (
-                      <div key={name}>
-                        <button
-                          disabled={exists}
-                          aria-label={`زیادکردنی ${name}`}
-                          onClick={() => {
-                            useGameStore.getState().addPlayer(name);
-                            setNotice(`${name} زیاد کرا`);
-                          }}
-                        >
-                          {name}
-                          <CustomIcon
-                            name={exists ? "check" : "plus"}
-                            size={17}
-                          />
-                        </button>
-                        <button
-                          aria-label={`سڕینەوە لە مێژوو: ${name}`}
-                          onClick={() => {
-                            setUndoNames([...recent]);
-                            useGameStore.getState().removeRecentPlayer(name);
-                            setNotice("ناوەکە لە مێژوو سڕایەوە");
-                          }}
-                        >
-                          <CustomIcon name="close" size={15} />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-                <button
-                  className="settings-text-button"
-                  onClick={() => {
-                    setUndoNames([...recent]);
-                    useGameStore.getState().clearRecentPlayers();
-                    setNotice("مێژووی ناوەکان پاک کرایەوە");
-                  }}
-                >
-                  پاککردنەوەی مێژوو
-                </button>
-              </>
-            ) : (
-              <p>دوای یەکەم یاری، ناوەکان لێرە پاشەکەوت دەکرێن.</p>
-            )}
-            <div className="settings-notice" role="status">
-              {notice}
-              {undoNames && (
-                <button
-                  onClick={() => {
-                    useGameStore.setState({
-                      recentPlayers: Array.from(
-                        new Set([
-                          ...undoNames,
-                          ...useGameStore.getState().recentPlayers,
-                        ]),
-                      ).slice(0, 15),
-                    });
-                    setUndoNames(null);
-                    setNotice("ناوەکان گەڕانەوە");
-                  }}
-                >
-                  گەڕاندنەوە
-                </button>
-              )}
-            </div>
           </section>
           {!installed && (
             <button className="settings-help" onClick={onInstall}>

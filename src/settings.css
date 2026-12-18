@@ -140,67 +140,6 @@
   font-size: 11px;
   line-height: 1.8;
 }
-.saved-names {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-.saved-names > div {
-  display: flex;
-  min-width: 0;
-  max-width: 100%;
-  align-items: center;
-  border: 1px solid #ffffff14;
-  border-radius: 10px;
-  background: #ffffff05;
-}
-.saved-names button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 0;
-  padding: 9px;
-  color: #e0e3ec;
-  background: none;
-  font-size: 12px;
-  overflow-wrap: anywhere;
-  min-width: 0;
-}
-.saved-names button:disabled {
-  color: #a5a9b7;
-}
-.saved-names button + button {
-  border-right: 1px solid #ffffff0b;
-  color: #b8bdca;
-  align-self: stretch;
-}
-.settings-text-button {
-  border: 0;
-  background: none;
-  color: #dbc4c1;
-  font-size: 11px;
-  padding: 14px 0 0;
-}
-.settings-notice {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  color: #b8bdca;
-  font-size: 11px;
-  line-height: 1.8;
-}
-.settings-notice:not(:empty) {
-  margin-top: 12px;
-}
-.settings-notice > button {
-  border: 1px solid #ffffff18;
-  border-radius: 7px;
-  background: #ffffff0a;
-  color: #fff;
-  padding: 6px 9px;
-  font-size: 11px;
-}
 .settings-help {
   display: flex;
   align-items: center;

@@ -1,8 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import {
-  hasSeenInstallGuide,
   shouldOfferInstallGuide,
-  InstallPlatform,
   useInstallStore,
 } from "../../store/installStore";
 import { CloseButton, PrimaryButton } from "./Design";
@@ -11,16 +9,18 @@ export function InstallPrompt({ blocked = false }: { blocked?: boolean }) {
   const platform = useInstallStore((s) => s.platform);
   const installed = useInstallStore((s) => s.installed);
   const open = useInstallStore((s) => s.guideOpen);
+  const dismissed = useInstallStore((s) => s.dismissed);
   const deferred = useInstallStore((s) => s.deferred);
   const busy = useInstallStore((s) => s.busy);
   const message = useInstallStore((s) => s.message);
   const close = useInstallStore((s) => s.closeGuide);
-  const [device, setDevice] = useState<InstallPlatform>(platform);
   const ref = useRef<HTMLElement>(null);
+
   useEffect(() => {
     if (open && !busy && message)
       ref.current?.querySelector<HTMLButtonElement>("button")?.focus();
   }, [open, busy, message]);
+
   useEffect(() => {
     if (
       !shouldOfferInstallGuide(
@@ -28,19 +28,18 @@ export function InstallPrompt({ blocked = false }: { blocked?: boolean }) {
         installed,
         blocked,
         open,
-        hasSeenInstallGuide(),
+        dismissed,
+        Boolean(deferred),
       )
     )
       return;
     const timer = setTimeout(
       () => useInstallStore.getState().openGuide(),
-      1500,
+      1200,
     );
     return () => clearTimeout(timer);
-  }, [blocked, installed, platform, open]);
-  useEffect(() => {
-    if (open) setDevice(platform);
-  }, [open, platform]);
+  }, [blocked, installed, platform, open, dismissed, deferred]);
+
   useEffect(() => {
     if (!open || blocked || installed) return;
     const previous = document.activeElement as HTMLElement;
@@ -74,9 +73,11 @@ export function InstallPrompt({ blocked = false }: { blocked?: boolean }) {
       previous?.focus();
     };
   }, [open, blocked, installed, close]);
+
   if (!open || blocked || installed) return null;
-  const canPrompt =
-    Boolean(deferred) && device === platform && device !== "ios";
+
+  const canPrompt = Boolean(deferred) && platform !== "ios";
+
   return (
     <div className="sheet-backdrop" onClick={close}>
       <section
@@ -103,33 +104,7 @@ export function InstallPrompt({ blocked = false }: { blocked?: boolean }) {
           <p className="install-intro">
             یەک کرتە لە شاشەی سەرەکی. یاری بەبێ ئینتەرنێت.
           </p>
-          <div
-            className="settings-segments install-devices"
-            role="group"
-            aria-label="جۆری ئامێر"
-          >
-            <button
-              aria-pressed={device === "android"}
-              onClick={() => setDevice("android")}
-            >
-              Android
-            </button>
-            <button
-              aria-pressed={device === "ios"}
-              onClick={() => setDevice("ios")}
-            >
-              iPhone / iPad
-            </button>
-            {platform === "desktop" && (
-              <button
-                aria-pressed={device === "desktop"}
-                onClick={() => setDevice("desktop")}
-              >
-                کۆمپیوتەر
-              </button>
-            )}
-          </div>
-          {device === "ios" ? (
+          {platform === "ios" && (
             <ol className="install-steps">
               <li>
                 <span>١</span>
@@ -152,16 +127,13 @@ export function InstallPrompt({ blocked = false }: { blocked?: boolean }) {
                 </p>
               </li>
             </ol>
-          ) : (
+          )}
+          {platform === "desktop" && !canPrompt && (
             <ol className="install-steps">
               <li>
                 <span>١</span>
                 <p>
-                  لە{" "}
-                  <b lang="en">
-                    {device === "android" ? "Chrome" : "Chrome / Edge"}
-                  </b>
-                  ، مێنیوی <b>⋮</b> بکەوە.
+                  لە <b lang="en">Chrome / Edge</b>، مێنیوی <b>⋮</b> بکەوە.
                 </p>
               </li>
               <li>
@@ -176,6 +148,12 @@ export function InstallPrompt({ blocked = false }: { blocked?: boolean }) {
                 <p>دامەزراندنەکە پشتڕاست بکەوە.</p>
               </li>
             </ol>
+          )}
+          {platform === "android" && !canPrompt && !message && !busy && (
+            <p className="install-status" role="status">
+              لە مێنیوی وێبگەڕەکەوە (<b>⋮</b>) بژاردەی{" "}
+              <b lang="en">Install app</b> هەڵبژێرە.
+            </p>
           )}
           {canPrompt && (
             <PrimaryButton
@@ -196,7 +174,7 @@ export function InstallPrompt({ blocked = false }: { blocked?: boolean }) {
             </p>
           )}
           <button className="secondary-action" onClick={close}>
-            {canPrompt ? "ئێستا نا" : "باشە، تێگەیشتم"}
+            {platform === "android" || canPrompt ? "ئێستا نا" : "باشە، تێگەیشتم"}
           </button>
           <p className="install-footnote">دواتریش لە ڕێکخستنەکان بەردەستە.</p>
         </div>

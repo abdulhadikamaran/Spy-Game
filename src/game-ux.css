@@ -16,6 +16,17 @@
   background: #ffffff06;
   color: #b9bfce;
   font-size: 10px;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.quick-player-add > button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--look-accent, #e0d9ff) 48%, transparent);
+  background: #ffffff18;
+  color: var(--look-accent, #f0f1f6);
 }
 .quick-player-add > button > span {
   max-width: 90px;

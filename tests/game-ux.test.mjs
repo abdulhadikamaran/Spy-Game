@@ -25,7 +25,7 @@ storage.set(
 const compiled = await build({
   stdin: {
     contents:
-      'export { useGameStore } from "./src/store/gameStore"; export { isCorrectSpyGuess } from "./src/lib/spyGuess"; export { bindRolePrivacyEvents } from "./src/lib/rolePrivacy";',
+      'export { useGameStore } from "./src/store/gameStore"; export { isCorrectSpyGuess } from "./src/lib/spyGuess"; export { bindRolePrivacyEvents } from "./src/lib/rolePrivacy"; export { createTapRouter } from "./src/lib/tapAction";',
     resolveDir: process.cwd(),
     loader: "ts",
   },
@@ -38,6 +38,7 @@ const {
   useGameStore: store,
   isCorrectSpyGuess,
   bindRolePrivacyEvents,
+  createTapRouter,
 } = await import(
   `data:text/javascript;base64,${Buffer.from(compiled.outputFiles[0].text).toString("base64")}`
 );
@@ -154,4 +155,20 @@ test("wrong guess is recorded and replay resets round state while retaining the 
   assert.equal(persisted.settings.spyGuessEnabled, true);
   assert.equal("currentWord" in persisted, false);
   assert.equal("spyGuess" in persisted, false);
+});
+test("tap router triggers single tap after delay, double tap immediately, and flushes prior key", async () => {
+  const events = [];
+  const router = createTapRouter(
+    (key) => events.push(`single:${key}`),
+    (key) => events.push(`double:${key}`),
+    35,
+  );
+  router.tap("Ali");
+  router.tap("Ali");
+  assert.deepEqual(events, ["double:Ali"]);
+  router.tap("Sara");
+  router.tap("Zana");
+  assert.deepEqual(events, ["double:Ali", "single:Sara"]);
+  await new Promise((resolve) => setTimeout(resolve, 55));
+  assert.deepEqual(events, ["double:Ali", "single:Sara", "single:Zana"]);
 });
