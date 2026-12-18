@@ -1,7 +1,7 @@
 .quick-player-add {
   display: flex;
   gap: 6px;
-  margin-top: 8px;
+  margin-top: 9px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -10,23 +10,22 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  border: 1px solid #ffffff10;
+  border: 1px solid #ffffff16;
   border-radius: 20px;
-  padding: 6px 9px;
-  background: #ffffff06;
-  color: #b9bfce;
-  font-size: 10px;
+  padding: 6px 11px;
+  background: #ffffff08;
+  color: #c7ccd9;
+  font-size: 11px;
   touch-action: manipulation;
   user-select: none;
   transition:
+    transform 0.12s ease,
     background 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
+    border-color 0.15s ease;
 }
-.quick-player-add > button[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--look-accent, #e0d9ff) 48%, transparent);
-  background: #ffffff18;
-  color: var(--look-accent, #f0f1f6);
+.quick-player-add > button:active {
+  transform: scale(0.96);
+  background: #ffffff14;
 }
 .quick-player-add > button > span {
   max-width: 90px;

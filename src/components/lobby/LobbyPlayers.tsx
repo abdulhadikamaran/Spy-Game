@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useGameStore } from "../../store/gameStore";
-import { Check, Plus, X } from "../ui/CustomIcon";
+import { Plus, X } from "../ui/CustomIcon";
 import { ku } from "../ui/Design";
 import { usePreferences } from "../../store/preferencesStore";
 import { createTapRouter } from "../../lib/tapAction";
@@ -16,23 +16,21 @@ export const LobbyPlayers: React.FC = () => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [feedback, setFeedback] = useState("");
 
+  const quickNames = recent.filter(
+    (saved) =>
+      !players.some(
+        (player) =>
+          player.name.toLocaleLowerCase() === saved.toLocaleLowerCase(),
+      ),
+  );
+
   const tapRouter = useMemo(
     () =>
       createTapRouter<string>(
-        (saved) => {
-          const current = useGameStore
-            .getState()
-            .players.find(
-              (p) => p.name.toLocaleLowerCase() === saved.toLocaleLowerCase(),
-            );
-          if (current) remove(current.id);
-          else add(saved);
-        },
-        (saved) => {
-          removeRecent(saved);
-        },
+        (saved) => add(saved),
+        (saved) => removeRecent(saved),
       ),
-    [add, remove, removeRecent],
+    [add, removeRecent],
   );
 
   useEffect(() => () => tapRouter.cancel(), [tapRouter]);
@@ -105,31 +103,24 @@ export const LobbyPlayers: React.FC = () => {
           <Plus size={22} strokeWidth={2.2} />
         </button>
       </form>
-      {recent.length > 0 && (
+      {quickNames.length > 0 && (
         <div
           className="quick-player-add"
           role="group"
           aria-label="یاریزانانی پێشوو"
         >
-          {recent.map((saved) => {
-            const isActive = players.some(
-              (player) =>
-                player.name.toLocaleLowerCase() === saved.toLocaleLowerCase(),
-            );
-            return (
-              <button
-                key={saved}
-                type="button"
-                aria-pressed={isActive}
-                aria-label={`${saved} — یەک کرتە بۆ چالاککردن، دوو کرتە بۆ سڕینەوە`}
-                title={saved}
-                onClick={() => tapRouter.tap(saved)}
-              >
-                {isActive ? <Check size={13} /> : <Plus size={13} />}
-                <span>{saved}</span>
-              </button>
-            );
-          })}
+          {quickNames.map((saved) => (
+            <button
+              key={saved}
+              type="button"
+              aria-label={`${saved} — یەک کرتە بۆ زیادکردن، دوو کرتە بۆ سڕینەوە`}
+              title={saved}
+              onClick={() => tapRouter.tap(saved)}
+            >
+              <Plus size={13} />
+              <span>{saved}</span>
+            </button>
+          ))}
         </div>
       )}
       <div
