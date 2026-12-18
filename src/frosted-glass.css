@@ -1,0 +1,150 @@
+/* Optional material study. Remove this stylesheet's import to restore matte. */
+.design-app {
+  isolation: isolate;
+  background: #08090d;
+}
+.design-app::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 46% at 105% 62%, #686e9240, transparent 78%),
+    radial-gradient(ellipse 85% 38% at -10% 95%, #697f8440, transparent 80%),
+    radial-gradient(ellipse 70% 28% at 15% 40%, #6f3b3420, transparent 85%),
+    linear-gradient(155deg, #ffffff03, transparent 45%, #ffffff04);
+}
+.screen-footer {
+  background: transparent;
+}
+.room-name-form,
+.room-category,
+.room-spies,
+.discussion-starter,
+.result-secret,
+.icon-button,
+.back-button,
+.room-player {
+  background: #252830e8;
+  border: 1px solid #ffffff20;
+  box-shadow:
+    inset 0 1px 0 #ffffff0c,
+    0 8px 24px #00000018;
+}
+@supports (backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px)) {
+  .room-name-form,
+  .room-category,
+  .room-spies,
+  .discussion-starter,
+  .result-secret,
+  .icon-button,
+  .back-button {
+    background: linear-gradient(145deg, #ffffff14, #ffffff06);
+    -webkit-backdrop-filter: blur(24px) saturate(125%);
+    backdrop-filter: blur(24px) saturate(125%);
+  }
+  .room-player {
+    background: #ffffff0c;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+.room-category:hover,
+.icon-button:hover,
+.back-button:hover {
+  background: #ffffff1b;
+  border-color: #ffffff30;
+}
+.room-name-form:focus-within {
+  border-color: #d4d5f578;
+  box-shadow: inset 0 1px 0 #ffffff12, 0 0 0 3px #c5c5ee09;
+}
+.room-name-form input::placeholder {
+  color: #b4b5c2;
+}
+.room-section-label > span,
+.room-spy-selector,
+.room-source-tabs {
+  background: #080b154a;
+  box-shadow: inset 0 1px 3px #00000024, 0 1px 0 #ffffff08;
+}
+.room-spy-selector > button[aria-pressed="true"] {
+  background: linear-gradient(150deg, #f3f1fc, #c6c9de);
+  box-shadow: inset 0 1px 0 #ffffffb0, 0 2px 8px #0003;
+}
+.primary-action {
+  background: linear-gradient(160deg, #fcfcff, #d5d9e5);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 #ffffff40,
+    0 5px 22px #00000026;
+}
+.primary-action:hover {
+  background: linear-gradient(160deg, #fff, #e1e4ed);
+}
+.room-player-list {
+  scrollbar-color: #9da1b366 transparent;
+}
+.room-player-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.room-player-list::-webkit-scrollbar-thumb {
+  background: #9da1b366;
+}
+.sheet-backdrop,
+.reveal-confirm-backdrop {
+  background: #03050b80;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.design-sheet,
+.reveal-confirm-dialog {
+  background: #1b1e28f5;
+  border: 1px solid #ffffff24;
+  box-shadow: inset 0 1px 0 #ffffff12, 0 30px 90px #0009;
+}
+@supports (backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px)) {
+  .design-sheet,
+  .reveal-confirm-dialog {
+    background: linear-gradient(145deg, #343847db, #181b25ed);
+    -webkit-backdrop-filter: blur(32px) saturate(125%);
+    backdrop-filter: blur(32px) saturate(125%);
+  }
+}
+.sheet-footer {
+  background: transparent;
+}
+.category-glyph,
+.category-toolbar > button,
+.room-custom-words > span,
+.reveal-confirm-symbol {
+  background: #ffffff0d;
+  box-shadow: inset 0 1px 0 #ffffff0c;
+}
+.selected .category-glyph,
+.room-source-tabs > button[aria-pressed="true"] {
+  background: #d1d5ff1c;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .room-name-form,
+  .room-category,
+  .room-spies,
+  .discussion-starter,
+  .result-secret,
+  .icon-button,
+  .back-button,
+  .room-player,
+  .design-sheet,
+  .reveal-confirm-dialog {
+    background: #252830;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .sheet-backdrop,
+  .reveal-confirm-backdrop {
+    background: #03050be8;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

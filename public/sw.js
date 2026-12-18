@@ -1,13 +1,18 @@
 // Service Worker for Kurdish Spyfall (Sixur)
 // Caches all assets for offline use
 
-const CACHE_NAME = 'sixur-cache-v1';
+const CACHE_NAME = 'sixur-settings-webp-v1';
 const ASSETS_TO_CACHE = [
     '/',
     '/index.html',
     '/manifest.json',
     '/icon-192.png',
     '/icon-512.png',
+    '/fonts/vazirmatn.woff2',
+    '/art/sixur-spy.webp',
+    '/art/spy-monument.webp',
+    '/art/secret-envelope.webp',
+    // BUILD_ASSETS
 ];
 
 // Install event - cache core assets

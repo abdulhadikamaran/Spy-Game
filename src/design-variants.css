@@ -1,0 +1,155 @@
+/* Reversible local material previews, layered over the saved current design. */
+[data-look="amoled"] {
+  --look-background: #000;
+  --look-light: none;
+  --look-surface: linear-gradient(130deg, #ffffff0d, #ffffff02 45%, #ffffff07);
+  --look-border: #ffffff28;
+  --look-shadow: inset 0 1px 0 #ffffff0e, inset 0 -1px 0 #ffffff03;
+  --look-blur: blur(18px) saturate(0%);
+  --look-button: linear-gradient(160deg, #fff, #dcdcdc);
+  --look-sheet: linear-gradient(145deg, #1a1a1aef, #090909f5);
+  --look-accent: #eeeeef;
+}
+[data-look="silver"] {
+  --look-background: #10161e;
+  --look-light:
+    radial-gradient(ellipse 120% 60% at 110% 72%, #7197ab78, transparent 75%),
+    radial-gradient(ellipse 100% 50% at -30% 20%, #b2b9c23a, transparent 80%),
+    linear-gradient(160deg, #0d1118, #26303c60);
+  --look-surface: linear-gradient(145deg, #e5f4ff29, #c7ddea0e 60%, #d6edff15);
+  --look-border: #deefff38;
+  --look-shadow: inset 0 1px 0 #f0f8ff24, 0 12px 30px #030a121c;
+  --look-blur: blur(36px) saturate(110%);
+  --look-button: linear-gradient(155deg, #f3fcff, #c3d7e4);
+  --look-sheet: linear-gradient(145deg, #63788ace, #273642eb);
+  --look-accent: #d9f0ff;
+}
+[data-look="obsidian"] {
+  --look-background: #0d0b09;
+  --look-light:
+    radial-gradient(ellipse 90% 70% at 115% 70%, #9b6b3b36, transparent 80%),
+    radial-gradient(ellipse 90% 50% at -25% 20%, #6b332229, transparent 80%);
+  --look-surface: linear-gradient(135deg, #bca08017, #76635409 65%, #b79b7f0c);
+  --look-border: #d6bd9d26;
+  --look-shadow: inset 0 1px 0 #f4ddbd10, 0 8px 24px #0002;
+  --look-blur: blur(22px) saturate(80%);
+  --look-button: linear-gradient(150deg, #f3e7d6, #cdb897);
+  --look-sheet: linear-gradient(145deg, #3d3329e8, #1c1713f2);
+  --look-accent: #dfc9a8;
+}
+[data-look]:not([data-look="current"]) .design-app {
+  background: var(--look-background);
+}
+[data-look]:not([data-look="current"]) .design-app::before {
+  background: var(--look-light);
+}
+[data-look]:not([data-look="current"])
+  :is(
+    .room-name-form,
+    .room-category,
+    .room-spies,
+    .discussion-starter,
+    .result-secret,
+    .icon-button,
+    .back-button,
+    .room-player
+  ) {
+  background: var(--look-surface);
+  border-color: var(--look-border);
+  box-shadow: var(--look-shadow);
+  -webkit-backdrop-filter: var(--look-blur);
+  backdrop-filter: var(--look-blur);
+}
+[data-look]:not([data-look="current"])
+  :is(
+    .primary-action,
+    .room-spy-selector > button[aria-pressed="true"],
+    .room-name-form > button:not(:disabled)
+  ) {
+  background: var(--look-button);
+  color: #161615;
+}
+[data-look]:not([data-look="current"])
+  :is(.design-sheet, .reveal-confirm-dialog) {
+  background: var(--look-sheet);
+  border-color: var(--look-border);
+  -webkit-backdrop-filter: var(--look-blur);
+  backdrop-filter: var(--look-blur);
+}
+[data-look]:not([data-look="current"])
+  :is(
+    .topic-icon,
+    .spy-icon,
+    .discussion-starter > strong,
+    .reveal-confirm-symbol
+  ) {
+  color: var(--look-accent);
+}
+[data-look="amoled"] :is(.room-spy-selector, .room-source-tabs) {
+  background: #0009;
+}
+[data-look="amoled"]
+  :is(
+    .category-toolbar > button,
+    .room-source-tabs > button[aria-pressed="true"],
+    .selected .category-glyph
+  ) {
+  background: #ffffff12;
+  color: #eee;
+}
+[data-look="amoled"] :is(.sheet-backdrop, .reveal-confirm-backdrop) {
+  background: #0009;
+}
+[data-look="silver"]
+  :is(.room-category, .room-spies, .discussion-starter, .result-secret) {
+  border-radius: 28px;
+}
+[data-look="silver"] .room-name-form {
+  border-radius: 20px;
+}
+[data-look="silver"] .room-player {
+  border-color: #e0f4ff24;
+  background: #dcefff10;
+}
+[data-look="silver"]
+  :is(.setting-caption, .word-overline, .discussion-starter > span) {
+  color: #c1cfdb;
+}
+[data-look="obsidian"]
+  :is(.room-category, .room-spies, .discussion-starter, .result-secret) {
+  border-radius: 18px;
+}
+[data-look="obsidian"] :is(.room-spy-selector, .room-source-tabs) {
+  background: #0b08054d;
+}
+[data-look="obsidian"]
+  :is(
+    .category-toolbar > button,
+    .room-source-tabs > button[aria-pressed="true"],
+    .selected .category-glyph
+  ) {
+  background: #d9bd9820;
+  color: #ecddc9;
+}
+[data-look="obsidian"] .room-player {
+  background: #c0a27e09;
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-look]:not([data-look="current"])
+    :is(
+      .room-name-form,
+      .room-category,
+      .room-spies,
+      .discussion-starter,
+      .result-secret,
+      .icon-button,
+      .back-button,
+      .room-player,
+      .design-sheet,
+      .reveal-confirm-dialog
+    ) {
+    background: var(--look-background);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

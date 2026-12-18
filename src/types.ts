@@ -8,11 +8,11 @@ export interface Category {
 }
 
 export enum GamePhase {
-  LOBBY = 'LOBBY',
-  HANDOVER = 'HANDOVER',
-  REVEAL = 'REVEAL',
-  PLAYING = 'PLAYING',
-  RESULT = 'RESULT'
+  LOBBY = "LOBBY",
+  HANDOVER = "HANDOVER",
+  REVEAL = "REVEAL",
+  PLAYING = "PLAYING",
+  RESULT = "RESULT",
 }
 
 export interface Player {
@@ -21,12 +21,12 @@ export interface Player {
   isImposter: boolean;
 }
 
-export type WordSource = 'SYSTEM' | 'CUSTOM' | 'MIXED';
+export type WordSource = "SYSTEM" | "CUSTOM" | "MIXED";
 
 export interface GameSettings {
   categoryIds: string[];
   wordSource: WordSource; // Replaces useCustomPack
   customWords: string[];
-  timerDuration: number; // in seconds
   spiesCount: number;
+  spyGuessEnabled: boolean;
 }
