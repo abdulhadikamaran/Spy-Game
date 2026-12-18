@@ -18,12 +18,22 @@
 * {
   box-sizing: border-box;
 }
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
 body {
   margin: 0;
   background: #08080a;
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+.app-shell,
+.phase-screen {
+  height: 100%;
 }
 button,
 input {
@@ -51,11 +61,12 @@ input:focus-visible {
 .design-app {
   width: 100%;
   max-width: 480px;
-  min-height: 100dvh;
+  height: 100%;
   margin: 0 auto;
+  padding-top: env(safe-area-inset-top);
   background: #000;
   color: var(--ink);
-  overflow-x: clip;
+  overflow: hidden;
   position: relative;
 }
 .app-icon {
@@ -162,7 +173,7 @@ input:focus-visible {
   margin: 0 0 12px;
 }
 .room-screen {
-  height: 100dvh;
+  height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -662,7 +673,7 @@ input:focus-visible {
 .private-screen,
 .discussion-simple,
 .result-screen {
-  height: 100dvh;
+  height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;

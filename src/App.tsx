@@ -44,6 +44,7 @@ function App() {
       transition={reducedMotion ? { duration: 0 } : undefined}
     >
       <div
+        className="app-shell"
         dir="rtl"
         data-look={theme}
         data-effects={effects}
