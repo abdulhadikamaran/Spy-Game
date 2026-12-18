@@ -25,6 +25,16 @@ function offlineBundle(): Plugin {
           readFileSync(resolve(root, `public/art/${name}.webp`)),
         );
       }
+      for (const file of [
+        "manifest.json",
+        "sixur-192.png",
+        "sixur-512.png",
+        "sixur-maskable-512.png",
+        "apple-touch-icon.png",
+        "favicon-32.png",
+      ]) {
+        fingerprint.update(readFileSync(resolve(root, "public", file)));
+      }
       const version = fingerprint.digest("hex").slice(0, 12);
       const worker = template
         .replace(

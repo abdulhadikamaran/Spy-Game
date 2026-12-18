@@ -2,12 +2,13 @@
     "name": "سیخوڕ - یاری سیخوڕی کوردی",
     "short_name": "سیخوڕ",
     "description": "یاری سیخوڕی کوردی - Kurdish Spyfall Game",
+    "id": "/",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
     "orientation": "portrait",
-    "theme_color": "#000000",
-    "background_color": "#000000",
+    "theme_color": "#0d0b09",
+    "background_color": "#0d0b09",
     "dir": "rtl",
     "lang": "ckb",
     "categories": [
@@ -16,25 +17,19 @@
     ],
     "icons": [
         {
-            "src": "/icon-192.png",
+            "src": "/sixur-192.png",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "/icon-192.png",
-            "sizes": "192x192",
-            "type": "image/png",
-            "purpose": "maskable"
-        },
-        {
-            "src": "/icon-512.png",
+            "src": "/sixur-512.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "/icon-512.png",
+            "src": "/sixur-maskable-512.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"

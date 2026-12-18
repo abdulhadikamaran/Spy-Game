@@ -6,6 +6,7 @@ import "./frosted-glass.css";
 import "./design-variants.css";
 import "./settings.css";
 import "./game-ux.css";
+import "./install.css";
 import App from "./App";
 
 const rootElement = document.getElementById("root");

@@ -1,0 +1,81 @@
+.install-sheet {
+  height: auto;
+  max-height: 90dvh;
+}
+.install-content {
+  padding: 0 26px max(25px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: center;
+}
+.install-app-icon {
+  display: block;
+  margin: 0 auto 16px;
+  border-radius: 19px;
+  border: 1px solid #ffffff1a;
+}
+.install-content h2 {
+  margin: 0;
+  font-size: 25px;
+  line-height: 1.7;
+  font-weight: 650;
+}
+.install-intro {
+  margin: 9px 0 20px;
+  color: #c4bfbb;
+  font-size: 12px;
+  line-height: 1.9;
+}
+.install-devices {
+  margin-bottom: 18px;
+}
+.install-devices button {
+  font-size: 11px;
+}
+.install-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+  text-align: right;
+}
+.install-steps li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.install-steps li > span {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  border: 1px solid #ffffff1a;
+  border-radius: 8px;
+  background: #ffffff07;
+  color: #d9cfbf;
+  font-size: 11px;
+}
+.install-steps p {
+  margin: 0;
+  color: #bcc0cc;
+  font-size: 12px;
+  line-height: 2;
+}
+.install-steps b {
+  color: #f0ede7;
+  font-weight: 550;
+}
+.install-content > .primary-action {
+  margin-top: 20px;
+}
+.install-status {
+  font-size: 12px;
+  color: #d6c5ae;
+  line-height: 1.8;
+}
+.install-footnote {
+  margin: 10px 0 0;
+  color: #aaa8ab;
+  font-size: 10px;
+}

@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "icons": "node scripts/generate-icons.mjs",
     "test": "node --test tests/*.test.mjs",
     "optimize:art": "node scripts/optimize-art.mjs",
     "dev": "vite",

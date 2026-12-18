@@ -3,13 +3,16 @@ import { themes, usePreferences } from "../../store/preferencesStore";
 import { useGameStore } from "../../store/gameStore";
 import { CloseButton, ku } from "./Design";
 import { CustomIcon } from "./CustomIcon";
+import { useInstallStore } from "../../store/installStore";
 
 export function SettingsSheet({
   onClose,
   onHelp,
+  onInstall,
 }: {
   onClose: () => void;
   onHelp: () => void;
+  onInstall: () => void;
 }) {
   const theme = usePreferences((s) => s.theme);
   const effects = usePreferences((s) => s.effects);
@@ -17,6 +20,7 @@ export function SettingsSheet({
   const recent = useGameStore((s) => s.recentPlayers);
   const players = useGameStore((s) => s.players);
   const spyGuessEnabled = useGameStore((s) => s.settings.spyGuessEnabled);
+  const installed = useInstallStore((s) => s.installed);
   const [undoNames, setUndoNames] = useState<string[] | null>(null);
   const [notice, setNotice] = useState("");
   const ref = useRef<HTMLElement>(null);
@@ -250,6 +254,13 @@ export function SettingsSheet({
               )}
             </div>
           </section>
+          {!installed && (
+            <button className="settings-help" onClick={onInstall}>
+              <CustomIcon name="phone" size={22} />
+              <span>دامەزراندنی ئەپ</span>
+              <CustomIcon name="chevronLeft" size={17} />
+            </button>
+          )}
           <button className="settings-help" onClick={onHelp}>
             <CustomIcon name="help" size={22} />
             <span>چۆنیەتی یاری</span>

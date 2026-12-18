@@ -41,7 +41,7 @@ interface Preferences {
 export const usePreferences = create<Preferences>()(
   persist(
     (set) => ({
-      theme: "current",
+      theme: "obsidian",
       effects: "full",
       motion: "system",
       discussionHintDismissed: false,
@@ -70,7 +70,7 @@ export const usePreferences = create<Preferences>()(
           ...current,
           theme: themes.some((theme) => theme.id === value?.theme)
             ? value!.theme
-            : "current",
+            : "obsidian",
           effects: value?.effects === "reduced" ? "reduced" : "full",
           motion: value?.motion === "reduced" ? "reduced" : "system",
           discussionHintDismissed: value?.discussionHintDismissed === true,

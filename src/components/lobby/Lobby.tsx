@@ -3,6 +3,8 @@ import { useGameStore } from "../../store/gameStore";
 import { Brand, CloseButton, PrimaryButton, SpyArt, ku } from "../ui/Design";
 import { CustomIcon } from "../ui/CustomIcon";
 import { SettingsSheet } from "../ui/SettingsSheet";
+import { InstallPrompt } from "../ui/InstallPrompt";
+import { useInstallStore } from "../../store/installStore";
 import { Toast } from "../ui/Toast";
 import { LobbyPlayers } from "./LobbyPlayers";
 import { LobbySettings } from "./LobbySettings";
@@ -84,8 +86,13 @@ export const Lobby: React.FC = () => {
             setPreferencesOpen(false);
             setHelp(true);
           }}
+          onInstall={() => {
+            setPreferencesOpen(false);
+            useInstallStore.getState().openGuide();
+          }}
         />
       )}
+      <InstallPrompt blocked={help || preferencesOpen} />
       {help && (
         <div className="sheet-backdrop">
           <section

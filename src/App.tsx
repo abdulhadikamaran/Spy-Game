@@ -8,8 +8,10 @@ import { RevealCard } from "./components/game/RevealCard";
 import { Discussion } from "./components/game/Discussion";
 import { Result } from "./components/game/Result";
 import { usePreferences } from "./store/preferencesStore";
+import { useInstallController } from "./hooks/useInstallController";
 
 function App() {
+  useInstallController();
   const phase = useGameStore((state) => state.phase);
   const theme = usePreferences((s) => s.theme);
   const effects = usePreferences((s) => s.effects);
