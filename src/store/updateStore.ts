@@ -36,7 +36,10 @@ interface UpdateState {
   applying: boolean;
   status: string;
   setSupported: (supported: boolean) => void;
-  setRegistration: (registration: UpdateRegistration | null) => void;
+  setRegistration: (
+    registration: UpdateRegistration | null,
+    hasController?: boolean,
+  ) => void;
   markUpdateReady: () => void;
   clearStatus: () => void;
   applyUpdate: () => Promise<boolean>;
@@ -53,10 +56,10 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
 
   setSupported: (supported) => set({ supported }),
 
-  setRegistration: (registration) =>
+  setRegistration: (registration, hasController = true) =>
     set({
       registration,
-      updateAvailable: Boolean(registration?.waiting),
+      updateAvailable: Boolean(hasController && registration?.waiting),
     }),
 
   markUpdateReady: () =>

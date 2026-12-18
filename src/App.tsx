@@ -44,7 +44,6 @@ function App() {
       transition={reducedMotion ? { duration: 0 } : undefined}
     >
       <div
-        className="font-sans antialiased"
         dir="rtl"
         data-look={theme}
         data-effects={effects}

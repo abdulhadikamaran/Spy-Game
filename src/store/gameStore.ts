@@ -1,14 +1,92 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { GamePhase, Player, WordItem, GameSettings } from "../types";
+import { GamePhase, Player, WordItem, GameSettings, WordSource } from "../types";
 import { CATEGORIES } from "../data/wordPacks";
 import { isCorrectSpyGuess } from "../lib/spyGuess";
+
+const VALID_WORD_SOURCES: readonly WordSource[] = ["SYSTEM", "CUSTOM", "MIXED"];
+
+function generatePlayerId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  return `p-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function isWordItem(value: unknown): value is WordItem {
+  if (typeof value === "string") return value.trim().length > 0;
+  if (typeof value !== "object" || value === null) return false;
+  const item = value as Record<string, unknown>;
+  return typeof item.en === "string" && typeof item.ku === "string";
+}
+
+function isPlayer(value: unknown): value is Player {
+  if (typeof value !== "object" || value === null) return false;
+  const p = value as Record<string, unknown>;
+  return (
+    typeof p.id === "string" &&
+    p.id.length > 0 &&
+    typeof p.name === "string" &&
+    p.name.trim().length > 0 &&
+    typeof p.isImposter === "boolean"
+  );
+}
+
+function sanitizeStringArray(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : [];
+}
+
+function sanitizeUsedWords(value: unknown): Record<string, string[]> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return {};
+  }
+  const result: Record<string, string[]> = {};
+  for (const [key, list] of Object.entries(value)) {
+    if (Array.isArray(list)) {
+      result[key] = Array.from(new Set(sanitizeStringArray(list)));
+    }
+  }
+  return result;
+}
+
+function sanitizePackModifications(value: unknown): Record<string, WordItem[]> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return {};
+  }
+  const result: Record<string, WordItem[]> = {};
+  for (const [key, list] of Object.entries(value)) {
+    if (Array.isArray(list)) {
+      result[key] = list.filter(isWordItem);
+    }
+  }
+  return result;
+}
+
+function dedupeNamesCaseInsensitive(names: string[]): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const raw of names) {
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLocaleLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(trimmed);
+  }
+  return result;
+}
 
 interface GameState {
   // Ephemeral State (Resets on reload)
   phase: GamePhase;
   currentWord: WordItem | null;
-  imposterIndex: number | null;
   currentPlayerIndex: number;
   startingPlayerIndex: number | null;
   roleHiddenForPrivacy: boolean;
@@ -33,8 +111,10 @@ interface GameState {
   updatePack: (categoryId: string, words: WordItem[]) => void;
   resetPack: (categoryId: string) => void;
   startGame: () => void;
+  revealCurrentRole: () => void;
   nextPlayer: () => void;
   hidePrivateRole: () => void;
+  revealResults: () => void;
   finishWithSpyGuess: (guess: string) => void;
   resetToLobby: () => void;
   restartSameSettings: () => void;
@@ -49,7 +129,6 @@ export const useGameStore = create<GameState>()(
       phase: GamePhase.LOBBY,
       players: [],
       currentWord: null,
-      imposterIndex: null,
       currentPlayerIndex: 0,
       startingPlayerIndex: null,
       roleHiddenForPrivacy: false,
@@ -79,7 +158,7 @@ export const useGameStore = create<GameState>()(
                 players: [
                   ...state.players,
                   {
-                    id: crypto.randomUUID(),
+                    id: generatePlayerId(),
                     name: name.trim(),
                     isImposter: false,
                   },
@@ -114,12 +193,23 @@ export const useGameStore = create<GameState>()(
         })),
 
       addCustomWord: (word) =>
-        set((state) => ({
-          settings: {
-            ...state.settings,
-            customWords: [...state.settings.customWords, word],
-          },
-        })),
+        set((state) => {
+          const trimmed = word.trim();
+          if (
+            !trimmed ||
+            state.settings.customWords.some(
+              (w) => w.toLocaleLowerCase() === trimmed.toLocaleLowerCase(),
+            )
+          ) {
+            return {};
+          }
+          return {
+            settings: {
+              ...state.settings,
+              customWords: [...state.settings.customWords, trimmed],
+            },
+          };
+        }),
 
       removeCustomWord: (word) =>
         set((state) => ({
@@ -153,14 +243,18 @@ export const useGameStore = create<GameState>()(
         // 1. Update Recent Players (Persistence Logic)
         const currentNames = players.map((p) => p.name);
         const existingRecents = state.recentPlayers;
-        // Merge, dedupe, and keep top 15
-        const newRecents = Array.from(
-          new Set([...currentNames, ...existingRecents]),
-        ).slice(0, 15);
+        // Merge, dedupe case-insensitively, and keep top 15
+        const newRecents = dedupeNamesCaseInsensitive([
+          ...currentNames,
+          ...existingRecents,
+        ]).slice(0, 15);
 
         // 2. Pick Imposters
         const totalPlayers = players.length;
-        const requestedSpies = settings.spiesCount;
+        const requestedSpies = Math.max(
+          1,
+          Math.floor(Number(settings.spiesCount) || 1),
+        );
 
         let actualSpies = 1;
         if (totalPlayers < 5) actualSpies = 1;
@@ -184,7 +278,7 @@ export const useGameStore = create<GameState>()(
         const useSystem = source === "SYSTEM" || source === "MIXED";
         const useCustom = source === "CUSTOM" || source === "MIXED";
 
-        type Candidate = { item: WordItem; categoryId: string };
+        type Candidate = { item: WordItem; categoryId: string; exhausted: boolean };
         let pool: Candidate[] = [];
 
         // System Words
@@ -209,10 +303,11 @@ export const useGameStore = create<GameState>()(
               return !history.includes(key);
             });
 
-            const itemsToAdd = available.length > 0 ? available : activeItems;
+            const exhausted = available.length === 0;
+            const itemsToAdd = exhausted ? activeItems : available;
 
             itemsToAdd.forEach((item) => {
-              pool.push({ item, categoryId: cat.id });
+              pool.push({ item, categoryId: cat.id, exhausted });
             });
           });
         }
@@ -220,7 +315,7 @@ export const useGameStore = create<GameState>()(
         // Custom Words
         if (useCustom && settings.customWords.length > 0) {
           settings.customWords.forEach((w) => {
-            pool.push({ item: w, categoryId: "custom" });
+            pool.push({ item: w, categoryId: "custom", exhausted: false });
           });
         }
 
@@ -232,21 +327,22 @@ export const useGameStore = create<GameState>()(
         selectedWord = candidate.item;
         const catId = candidate.categoryId;
 
+        let nextUsedWords = usedWords;
         if (catId !== "custom") {
           const key =
             typeof selectedWord === "string" ? selectedWord : selectedWord.en;
-          const currentCatHistory = usedWords[catId] || [];
-          const newHistory = [...currentCatHistory, key];
-
-          set((s) => ({
-            usedWords: { ...s.usedWords, [catId]: newHistory },
-          }));
+          const currentCatHistory = candidate.exhausted
+            ? []
+            : usedWords[catId] || [];
+          const newHistory = currentCatHistory.includes(key)
+            ? currentCatHistory
+            : [...currentCatHistory, key];
+          nextUsedWords = { ...usedWords, [catId]: newHistory };
         }
 
         set({
           phase: GamePhase.HANDOVER,
           players: newPlayers,
-          imposterIndex: Array.from(imposterIndices)[0],
           currentWord: selectedWord,
           currentPlayerIndex: 0,
           startingPlayerIndex: Math.floor(Math.random() * totalPlayers),
@@ -255,7 +351,14 @@ export const useGameStore = create<GameState>()(
           spyGuess: null,
           spyGuessCorrect: null,
           recentPlayers: newRecents,
+          usedWords: nextUsedWords,
         });
+      },
+
+      revealCurrentRole: () => {
+        if (get().phase === GamePhase.HANDOVER) {
+          set({ phase: GamePhase.REVEAL, roleHiddenForPrivacy: false });
+        }
       },
 
       nextPlayer: () => {
@@ -273,6 +376,12 @@ export const useGameStore = create<GameState>()(
       hidePrivateRole: () => {
         if (get().phase === GamePhase.REVEAL)
           set({ phase: GamePhase.HANDOVER, roleHiddenForPrivacy: true });
+      },
+
+      revealResults: () => {
+        if (get().phase === GamePhase.PLAYING) {
+          set({ phase: GamePhase.RESULT });
+        }
       },
 
       finishWithSpyGuess: (guess) => {
@@ -294,17 +403,19 @@ export const useGameStore = create<GameState>()(
       },
 
       resetToLobby: () =>
-        set({
+        set((state) => ({
           phase: GamePhase.LOBBY,
+          players: state.players.map((p) =>
+            p.isImposter ? { ...p, isImposter: false } : p,
+          ),
           currentWord: null,
-          imposterIndex: null,
           currentPlayerIndex: 0,
           startingPlayerIndex: null,
           roleHiddenForPrivacy: false,
           roundSpyGuessEnabled: false,
           spyGuess: null,
           spyGuessCorrect: null,
-        }),
+        })),
 
       restartSameSettings: () => {
         get().startGame();
@@ -320,11 +431,56 @@ export const useGameStore = create<GameState>()(
     {
       name: "aeub-game-storage-v1", // New key to invalidate old storage
       merge: (saved, current) => {
-        const persisted = saved as Partial<GameState> | undefined;
+        const persisted =
+          typeof saved === "object" && saved !== null
+            ? (saved as Record<string, unknown>)
+            : {};
+        const savedSettings =
+          typeof persisted.settings === "object" &&
+          persisted.settings !== null &&
+          !Array.isArray(persisted.settings)
+            ? (persisted.settings as Record<string, unknown>)
+            : {};
+        const validCategoryIds = new Set(CATEGORIES.map((c) => c.id));
+        const categoryIds = Array.isArray(savedSettings.categoryIds)
+          ? sanitizeStringArray(savedSettings.categoryIds).filter((id) =>
+              validCategoryIds.has(id),
+            )
+          : current.settings.categoryIds;
+        const wordSource = VALID_WORD_SOURCES.includes(
+          savedSettings.wordSource as WordSource,
+        )
+          ? (savedSettings.wordSource as WordSource)
+          : current.settings.wordSource;
+        const rawSpies = Number(savedSettings.spiesCount);
+        const spiesCount =
+          Number.isFinite(rawSpies) && rawSpies >= 1
+            ? Math.min(3, Math.floor(rawSpies))
+            : current.settings.spiesCount;
+        const players = Array.isArray(persisted.players)
+          ? persisted.players
+              .filter(isPlayer)
+              .map((p) => ({ ...p, name: p.name.trim(), isImposter: false }))
+          : current.players;
         return {
           ...current,
-          ...persisted,
-          settings: { ...current.settings, ...persisted?.settings },
+          players,
+          settings: {
+            categoryIds,
+            wordSource,
+            customWords: dedupeNamesCaseInsensitive(
+              sanitizeStringArray(savedSettings.customWords),
+            ),
+            spiesCount,
+            spyGuessEnabled: Boolean(savedSettings.spyGuessEnabled),
+          },
+          usedWords: sanitizeUsedWords(persisted.usedWords),
+          packModifications: sanitizePackModifications(
+            persisted.packModifications,
+          ),
+          recentPlayers: dedupeNamesCaseInsensitive(
+            sanitizeStringArray(persisted.recentPlayers),
+          ).slice(0, 15),
         };
       },
       partialize: (state) => ({

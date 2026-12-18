@@ -56,6 +56,9 @@ self.addEventListener('activate', (event) => {
 // Fetch event - network-first for navigation, cache-first for static assets
 self.addEventListener('fetch', (event) => {
     const { request } = event;
+    if (request.method !== 'GET') {
+        return;
+    }
     const url = new URL(request.url);
 
     // Skip cross-origin requests

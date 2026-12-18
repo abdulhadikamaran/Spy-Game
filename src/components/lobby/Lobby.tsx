@@ -9,6 +9,7 @@ import { useUpdateStore } from "../../store/updateStore";
 import { Toast } from "../ui/Toast";
 import { LobbyPlayers } from "./LobbyPlayers";
 import { LobbySettings } from "./LobbySettings";
+import { useModalA11y } from "../../hooks/useModalA11y";
 export const Lobby: React.FC = () => {
   const players = useGameStore((s) => s.players),
     settings = useGameStore((s) => s.settings),
@@ -20,29 +21,14 @@ export const Lobby: React.FC = () => {
   const helpRef = useRef<HTMLDivElement>(null);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const closePreferences = useCallback(() => setPreferencesOpen(false), []);
+  const closeHelp = useCallback(() => setHelp(false), []);
   const notify = useCallback((text: string) => setMessage(text), []);
   useEffect(() => {
     if (!message) return;
     const timer = setTimeout(() => setMessage(""), 3200);
     return () => clearTimeout(timer);
   }, [message]);
-  useEffect(() => {
-    if (!help) return;
-    const previous = document.activeElement as HTMLElement;
-    helpRef.current?.focus();
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setHelp(false);
-      if (e.key === "Tab") {
-        e.preventDefault();
-        helpRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
-      }
-    };
-    document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("keydown", key);
-      previous?.focus();
-    };
-  }, [help]);
+  useModalA11y({ active: help, containerRef: helpRef, onClose: closeHelp });
   const begin = () => {
     if (players.length < 3) return notify("لانی کەم ٣ یاریزان زیاد بکە");
     if (settings.wordSource !== "CUSTOM" && !settings.categoryIds.length)
@@ -114,7 +100,7 @@ export const Lobby: React.FC = () => {
       )}
       <InstallPrompt blocked={help || preferencesOpen} />
       {help && (
-        <div className="sheet-backdrop">
+        <div className="sheet-backdrop" onClick={closeHelp}>
           <section
             className="design-sheet help-sheet"
             role="dialog"
@@ -122,10 +108,11 @@ export const Lobby: React.FC = () => {
             aria-labelledby="help-title"
             ref={helpRef}
             tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
           >
             <div className="sheet-head">
               <span className="eyebrow">ڕێنمایی</span>
-              <CloseButton onClick={() => setHelp(false)} />
+              <CloseButton onClick={closeHelp} />
             </div>
             <div className="help-content">
               <h1 id="help-title">چۆن یاری بکەین؟</h1>
@@ -161,11 +148,7 @@ export const Lobby: React.FC = () => {
           </section>
         </div>
       )}
-      <Toast
-        message={message}
-        isVisible={!!message}
-        onClose={() => setMessage("")}
-      />
+      <Toast message={message} isVisible={!!message} />
     </div>
   );
 };

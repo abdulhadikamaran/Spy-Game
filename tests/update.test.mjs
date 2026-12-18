@@ -120,3 +120,16 @@ test("service worker waits for SKIP_WAITING message before activating", async ()
   );
   assert.equal(installBlock.includes("skipWaiting"), false);
 });
+
+test("setRegistration with hasController=false does not flag updateAvailable", () => {
+  store.getState().setSupported(true);
+  store.getState().setRegistration(
+    {
+      waiting: { state: "installed", postMessage: () => {} },
+      installing: null,
+      update: async () => {},
+    },
+    false,
+  );
+  assert.equal(store.getState().updateAvailable, false);
+});

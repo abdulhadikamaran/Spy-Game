@@ -46,13 +46,7 @@ export const usePreferences = create<Preferences>()(
       motion: "system",
       discussionHintDismissed: false,
       dismissDiscussionHint: () => set({ discussionHintDismissed: true }),
-      setTheme: (theme) => {
-        set({ theme });
-        // Retire the old preview links once the user makes a saved choice.
-        const url = new URL(window.location.href);
-        url.searchParams.delete("look");
-        window.history.replaceState(null, "", url);
-      },
+      setTheme: (theme) => set({ theme }),
       setEffects: (effects) => set({ effects }),
       setMotion: (motion) => set({ motion }),
     }),
@@ -66,11 +60,13 @@ export const usePreferences = create<Preferences>()(
       }),
       merge: (saved, current) => {
         const value = saved as Partial<Preferences> | undefined;
+        const savedTheme = value?.theme;
+        const theme: Theme = themes.some((item) => item.id === savedTheme)
+          ? (savedTheme as Theme)
+          : "obsidian";
         return {
           ...current,
-          theme: themes.some((theme) => theme.id === value?.theme)
-            ? value!.theme
-            : "obsidian",
+          theme,
           effects: value?.effects === "reduced" ? "reduced" : "full",
           motion: value?.motion === "reduced" ? "reduced" : "system",
           discussionHintDismissed: value?.discussionHintDismissed === true,

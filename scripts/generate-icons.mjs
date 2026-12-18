@@ -1,7 +1,7 @@
 import sharp from "sharp";
 
 // Reuse the existing artwork, with opaque squares so the OS can apply its own mask.
-const character = await sharp("public/art/sixur-spy.png").trim().toBuffer();
+const character = await sharp("art-src/sixur-spy.png").trim().toBuffer();
 for (const [name, size, scale] of [
   ["sixur-192.png", 192, 0.86],
   ["sixur-512.png", 512, 0.86],

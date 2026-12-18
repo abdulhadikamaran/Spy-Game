@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { CATEGORIES } from "../../data/wordPacks";
 import { useGameStore } from "../../store/gameStore";
 import { Check, CustomIcon, categoryIcon, Plus, X } from "../ui/CustomIcon";
 import { CloseButton, PrimaryButton, ku } from "../ui/Design";
+import { useModalA11y } from "../../hooks/useModalA11y";
 interface Props {
   isOpen: boolean;
   onClose: () => void;
@@ -24,41 +25,7 @@ export const CategoryModal: React.FC<Props> = ({
   const allSelected = CATEGORIES.every((c) => selectedIds.includes(c.id));
   const ref = useRef<HTMLElement>(null),
     custom = settings.wordSource === "CUSTOM";
-  useEffect(() => {
-    if (!isOpen) return;
-    const previous = document.activeElement as HTMLElement,
-      overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    ref.current?.focus();
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "Tab") {
-        const nodes = ref.current?.querySelectorAll<HTMLElement>(
-          "button:not(:disabled),input",
-        );
-        if (!nodes?.length) return;
-        const first = nodes[0],
-          last = nodes[nodes.length - 1];
-        if (
-          e.shiftKey &&
-          (document.activeElement === first ||
-            document.activeElement === ref.current)
-        ) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    document.addEventListener("keydown", key);
-    return () => {
-      document.body.style.overflow = overflow;
-      document.removeEventListener("keydown", key);
-      previous?.focus();
-    };
-  }, [isOpen, onClose]);
+  useModalA11y({ active: isOpen, containerRef: ref, onClose });
   if (!isOpen) return null;
   return (
     <div className="sheet-backdrop room-sheet-backdrop" onClick={onClose}>

@@ -1,3 +1,5 @@
+> **Note (Historical):** This report describes the legacy `vite-plugin-pwa` / Workbox / `lucide-react` version of the app and is superseded by the current custom service worker (`public/sw.js`) and design system (`src/design.css`).
+
 # 🔍 CODEBASE AUDIT REPORT
 
 **Project:** Kurdish Spyfall (Sixur - سیخوڕ)  

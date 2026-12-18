@@ -2,7 +2,7 @@ import sharp from "sharp";
 import { stat } from "node:fs/promises";
 
 for (const name of ["spy-monument", "sixur-spy", "secret-envelope"]) {
-  const source = `public/art/${name}.png`;
+  const source = `art-src/${name}.png`;
   const target = `public/art/${name}.webp`;
   const { width, height } = await sharp(source).metadata();
   await sharp(source)

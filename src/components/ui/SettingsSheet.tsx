@@ -1,10 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { themes, usePreferences } from "../../store/preferencesStore";
 import { useGameStore } from "../../store/gameStore";
 import { CloseButton } from "./Design";
 import { CustomIcon } from "./CustomIcon";
 import { useInstallStore } from "../../store/installStore";
 import { useUpdateStore } from "../../store/updateStore";
+import { useModalA11y } from "../../hooks/useModalA11y";
 
 export function SettingsSheet({
   onClose,
@@ -26,42 +27,7 @@ export function SettingsSheet({
   const updateStatus = useUpdateStore((s) => s.status);
   const ref = useRef<HTMLElement>(null);
   useEffect(() => () => useUpdateStore.getState().clearStatus(), []);
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    ref.current?.focus();
-    const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-      }
-      if (event.key !== "Tab") return;
-      const nodes = ref.current?.querySelectorAll<HTMLButtonElement>(
-        "button:not(:disabled)",
-      );
-      if (!nodes?.length) return;
-      const first = nodes[0],
-        last = nodes[nodes.length - 1];
-      if (
-        event.shiftKey &&
-        (document.activeElement === first ||
-          document.activeElement === ref.current)
-      ) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", key);
-    return () => {
-      document.body.style.overflow = overflow;
-      document.removeEventListener("keydown", key);
-      previous?.focus();
-    };
-  }, [onClose]);
+  useModalA11y({ active: true, containerRef: ref, onClose });
   return (
     <div className="sheet-backdrop" onClick={onClose}>
       <section

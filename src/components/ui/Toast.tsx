@@ -4,7 +4,6 @@ import { Info } from "./CustomIcon";
 interface Props {
   message: string;
   isVisible: boolean;
-  onClose: () => void;
 }
 export const Toast: React.FC<Props> = ({ message, isVisible }) => (
   <AnimatePresence>

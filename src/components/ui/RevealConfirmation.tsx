@@ -1,5 +1,6 @@
-import React, { useEffect, useId, useRef } from "react";
+import React, { useId, useRef } from "react";
 import { ArrowLeft, CustomIcon } from "./CustomIcon";
+import { useModalA11y } from "../../hooks/useModalA11y";
 interface Props {
   onCancel: () => void;
   onConfirm: () => void;
@@ -23,36 +24,12 @@ export const RevealConfirmation: React.FC<Props> = ({
   const id = useId();
   const ref = useRef<HTMLDivElement>(null),
     cancelRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement;
-    cancelRef.current?.focus();
-    const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onCancel();
-      }
-      if (event.key === "Tab") {
-        const buttons = ref.current?.querySelectorAll<HTMLElement>(
-          "button:not(:disabled), input",
-        );
-        if (!buttons?.length) return;
-        const first = buttons[0],
-          last = buttons[buttons.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("keydown", key);
-      previous?.focus();
-    };
-  }, [onCancel]);
+  useModalA11y({
+    active: true,
+    containerRef: ref,
+    onClose: onCancel,
+    initialFocusRef: cancelRef,
+  });
   return (
     <div className="reveal-confirm-backdrop" onClick={onCancel}>
       <div

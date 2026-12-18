@@ -27,6 +27,7 @@ function offlineBundle(): Plugin {
       }
       for (const file of [
         "manifest.json",
+        "fonts/vazirmatn.woff2",
         "sixur-192.png",
         "sixur-512.png",
         "sixur-maskable-512.png",

@@ -14,6 +14,7 @@ export function useAppUpdateController() {
     const hadController = Boolean(navigator.serviceWorker.controller);
     let registration: ServiceWorkerRegistration | null = null;
     let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+    const workerCleanups = new Set<() => void>();
 
     const triggerReload = () => {
       if (reloaded) return;
@@ -27,6 +28,10 @@ export function useAppUpdateController() {
 
     const watchInstalling = (worker: ServiceWorker | null) => {
       if (!worker) return;
+      const cleanup = () => {
+        worker.removeEventListener("statechange", onStateChange);
+        workerCleanups.delete(cleanup);
+      };
       const onStateChange = () => {
         if (
           worker.state === "installed" &&
@@ -35,8 +40,12 @@ export function useAppUpdateController() {
         ) {
           useUpdateStore.getState().markUpdateReady();
         }
+        if (worker.state === "activated" || worker.state === "redundant") {
+          cleanup();
+        }
       };
       worker.addEventListener("statechange", onStateChange);
+      workerCleanups.add(cleanup);
     };
 
     const onUpdateFound = () => {
@@ -75,7 +84,10 @@ export function useAppUpdateController() {
         registration = reg;
         useUpdateStore
           .getState()
-          .setRegistration(reg as unknown as UpdateRegistration);
+          .setRegistration(
+            reg as unknown as UpdateRegistration,
+            Boolean(navigator.serviceWorker.controller),
+          );
         if (reg.waiting && navigator.serviceWorker.controller) {
           useUpdateStore.getState().markUpdateReady();
         }
@@ -94,6 +106,8 @@ export function useAppUpdateController() {
     return () => {
       disposed = true;
       if (fallbackTimer !== null) clearTimeout(fallbackTimer);
+      for (const cleanup of workerCleanups) cleanup();
+      workerCleanups.clear();
       unsubscribe();
       navigator.serviceWorker.removeEventListener(
         "controllerchange",

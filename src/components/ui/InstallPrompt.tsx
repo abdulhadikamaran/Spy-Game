@@ -4,6 +4,7 @@ import {
   useInstallStore,
 } from "../../store/installStore";
 import { CloseButton, PrimaryButton } from "./Design";
+import { useModalA11y } from "../../hooks/useModalA11y";
 
 export function InstallPrompt({ blocked = false }: { blocked?: boolean }) {
   const platform = useInstallStore((s) => s.platform);
@@ -40,39 +41,11 @@ export function InstallPrompt({ blocked = false }: { blocked?: boolean }) {
     return () => clearTimeout(timer);
   }, [blocked, installed, platform, open, dismissed, deferred]);
 
-  useEffect(() => {
-    if (!open || blocked || installed) return;
-    const previous = document.activeElement as HTMLElement;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    ref.current?.querySelector<HTMLButtonElement>("button")?.focus();
-    const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        close();
-      }
-      if (event.key !== "Tab") return;
-      const buttons = ref.current?.querySelectorAll<HTMLButtonElement>(
-        "button:not(:disabled)",
-      );
-      if (!buttons?.length) return;
-      const first = buttons[0],
-        last = buttons[buttons.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", key);
-    return () => {
-      document.body.style.overflow = overflow;
-      document.removeEventListener("keydown", key);
-      previous?.focus();
-    };
-  }, [open, blocked, installed, close]);
+  useModalA11y({
+    active: open && !blocked && !installed,
+    containerRef: ref,
+    onClose: close,
+  });
 
   if (!open || blocked || installed) return null;
 
@@ -85,6 +58,7 @@ export function InstallPrompt({ blocked = false }: { blocked?: boolean }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="install-title"
+        tabIndex={-1}
         ref={ref}
         onClick={(event) => event.stopPropagation()}
       >

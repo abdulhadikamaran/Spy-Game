@@ -17,10 +17,17 @@ export function Brand({
 }) {
   return (
     <header className="app-nav">
-      <button className="identity" onClick={onHome} aria-label="سەرەتا">
-        <CustomIcon name="eye" size={29} />
-        <span>سیخوڕ</span>
-      </button>
+      {onHome ? (
+        <button className="identity" onClick={onHome} aria-label="سەرەتا">
+          <CustomIcon name="eye" size={29} />
+          <span>سیخوڕ</span>
+        </button>
+      ) : (
+        <div className="identity">
+          <CustomIcon name="eye" size={29} />
+          <span>سیخوڕ</span>
+        </div>
+      )}
       {trailing}
     </header>
   );

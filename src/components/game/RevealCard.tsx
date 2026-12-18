@@ -10,14 +10,24 @@ export const RevealCard: React.FC = () => {
     home = useGameStore((s) => s.resetToLobby);
   const player = players[index];
   useEffect(() => {
+    if (!player) {
+      home();
+    }
+  }, [player, home]);
+  const playerId = player?.id;
+  const isImposter = player?.isImposter;
+  useEffect(() => {
+    if (!playerId) return;
     const conceal = () => {
       useGameStore.getState().hidePrivateRole();
     };
     return bindRolePrivacyEvents(conceal);
-  }, []);
+  }, [playerId]);
   useEffect(() => {
-    navigator.vibrate?.(player.isImposter ? [200, 100, 200] : 50);
-  }, [player.isImposter]);
+    if (!playerId) return;
+    navigator.vibrate?.(isImposter ? [200, 100, 200] : 50);
+  }, [playerId, isImposter]);
+  if (!player) return null;
   return (
     <div className="design-app">
       <div

@@ -1,12 +1,12 @@
 import React, { useCallback, useState } from "react";
 import { useGameStore } from "../../store/gameStore";
-import { GamePhase } from "../../types";
 import { BackNav, PrimaryButton, SpyArt } from "../ui/Design";
 import { RevealConfirmation } from "../ui/RevealConfirmation";
 import { usePreferences } from "../../store/preferencesStore";
 import { X } from "../ui/CustomIcon";
 export const Discussion: React.FC = () => {
   const home = useGameStore((s) => s.resetToLobby);
+  const revealResults = useGameStore((s) => s.revealResults);
   const startingPlayer = useGameStore((s) =>
     s.startingPlayerIndex === null ? null : s.players[s.startingPlayerIndex],
   );
@@ -63,7 +63,7 @@ export const Discussion: React.FC = () => {
       {confirm && (
         <RevealConfirmation
           onCancel={cancel}
-          onConfirm={() => useGameStore.setState({ phase: GamePhase.RESULT })}
+          onConfirm={revealResults}
         />
       )}
       {guessOpen && (

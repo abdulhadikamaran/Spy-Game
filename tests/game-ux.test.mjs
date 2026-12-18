@@ -172,3 +172,49 @@ test("tap router triggers single tap after delay, double tap immediately, and fl
   await new Promise((resolve) => setTimeout(resolve, 55));
   assert.deepEqual(events, ["double:Ali", "single:Sara", "single:Zana"]);
 });
+
+test("startGame clamps invalid spiesCount, resets exhausted usedWords, and resetToLobby clears isImposter", () => {
+  for (const name of ["A", "B", "C", "D", "E"]) store.getState().addPlayer(name);
+  store.getState().setSettings({
+    categoryIds: ["animals"],
+    wordSource: "SYSTEM",
+    spiesCount: 0,
+  });
+  store.getState().startGame();
+  assert.equal(store.getState().players.filter((p) => p.isImposter).length, 1);
+
+  // Simulate exhausted category history with duplicates
+  const dupWord = "شێر";
+  store.setState({
+    phase: "LOBBY",
+    usedWords: { animals: Array.from({ length: 200 }, (_, i) => (i === 0 ? dupWord : `w-${i}`)) },
+  });
+  // Actually mark every animal as used by selecting via a custom pack mod of 1 word
+  store.getState().updatePack("animals", ["onlyword"]);
+  store.setState({ usedWords: { animals: ["onlyword", "stale-1", "stale-2"] } });
+  store.getState().startGame();
+  assert.deepEqual(store.getState().usedWords.animals, ["onlyword"]);
+
+  store.getState().resetToLobby();
+  assert.equal(store.getState().players.some((p) => p.isImposter), false);
+});
+
+test("addCustomWord trims, rejects empty and case-insensitive duplicates; phase actions are guarded", () => {
+  store.getState().addCustomWord("   ");
+  store.getState().addCustomWord(" Apple ");
+  store.getState().addCustomWord("apple");
+  assert.deepEqual(store.getState().settings.customWords, ["Apple"]);
+
+  store.getState().revealCurrentRole();
+  assert.equal(store.getState().phase, "LOBBY");
+  store.getState().revealResults();
+  assert.equal(store.getState().phase, "LOBBY");
+
+  store.setState({ phase: "HANDOVER" });
+  store.getState().revealCurrentRole();
+  assert.equal(store.getState().phase, "REVEAL");
+
+  store.setState({ phase: "PLAYING" });
+  store.getState().revealResults();
+  assert.equal(store.getState().phase, "RESULT");
+});

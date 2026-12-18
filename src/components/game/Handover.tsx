@@ -1,22 +1,19 @@
 import React, { useState } from "react";
 import { LockKeyhole } from "../ui/CustomIcon";
 import { useGameStore } from "../../store/gameStore";
-import { GamePhase } from "../../types";
 import { BackNav, PrimaryButton, SpyArt, ku } from "../ui/Design";
 export const Handover: React.FC = () => {
   const players = useGameStore((s) => s.players);
   const index = useGameStore((s) => s.currentPlayerIndex);
   const privacyHidden = useGameStore((s) => s.roleHiddenForPrivacy);
   const home = useGameStore((s) => s.resetToLobby);
+  const revealCurrentRole = useGameStore((s) => s.revealCurrentRole);
   const [exiting, setExiting] = useState(false);
   const reveal = () => {
     if (exiting) return;
     setExiting(true);
     navigator.vibrate?.(20);
-    useGameStore.setState({
-      phase: GamePhase.REVEAL,
-      roleHiddenForPrivacy: false,
-    });
+    revealCurrentRole();
   };
   return (
     <div className="design-app">
