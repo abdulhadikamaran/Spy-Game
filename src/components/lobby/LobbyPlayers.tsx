@@ -1,20 +1,21 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useGameStore } from "../../store/gameStore";
 import { Plus, X } from "../ui/CustomIcon";
 import { ku } from "../ui/Design";
 import { usePreferences } from "../../store/preferencesStore";
-import { createTapRouter } from "../../lib/tapAction";
 
 export const LobbyPlayers: React.FC = () => {
   const players = useGameStore((s) => s.players),
     add = useGameStore((s) => s.addPlayer),
     remove = useGameStore((s) => s.removePlayer),
-    removeRecent = useGameStore((s) => s.removeRecentPlayer);
+    removeRecent = useGameStore((s) => s.removeRecentPlayer),
+    clearRecent = useGameStore((s) => s.clearRecentPlayers);
   const [name, setName] = useState("");
   const recent = useGameStore((s) => s.recentPlayers);
   const inputRef = useRef<HTMLInputElement>(null);
   const [feedback, setFeedback] = useState("");
+  const [editingRecent, setEditingRecent] = useState(false);
 
   const quickNames = recent.filter(
     (saved) =>
@@ -24,16 +25,11 @@ export const LobbyPlayers: React.FC = () => {
       ),
   );
 
-  const tapRouter = useMemo(
-    () =>
-      createTapRouter<string>(
-        (saved) => add(saved),
-        (saved) => removeRecent(saved),
-      ),
-    [add, removeRecent],
-  );
-
-  useEffect(() => () => tapRouter.cancel(), [tapRouter]);
+  useEffect(() => {
+    if (editingRecent && quickNames.length === 0) {
+      setEditingRecent(false);
+    }
+  }, [editingRecent, quickNames.length]);
 
   useEffect(() => {
     if (!feedback) return;
@@ -104,23 +100,57 @@ export const LobbyPlayers: React.FC = () => {
         </button>
       </form>
       {quickNames.length > 0 && (
-        <div
-          className="quick-player-add"
-          role="group"
-          aria-label="یاریزانانی پێشوو"
-        >
-          {quickNames.map((saved) => (
-            <button
-              key={saved}
-              type="button"
-              aria-label={`${saved} — یەک کرتە بۆ زیادکردن، دوو کرتە بۆ سڕینەوە`}
-              title={saved}
-              onClick={() => tapRouter.tap(saved)}
-            >
-              <Plus size={13} />
-              <span>{saved}</span>
-            </button>
-          ))}
+        <div className="quick-player-section">
+          <div className="quick-player-header">
+            <span>یاریزانانی پێشوو</span>
+            <div className="quick-player-actions">
+              {editingRecent && (
+                <button
+                  type="button"
+                  className="quick-player-clear"
+                  onClick={() => {
+                    clearRecent();
+                    setEditingRecent(false);
+                  }}
+                >
+                  پاککردنەوە
+                </button>
+              )}
+              <button
+                type="button"
+                aria-pressed={editingRecent}
+                onClick={() => setEditingRecent((prev) => !prev)}
+              >
+                {editingRecent ? "تەواو" : "دەستکاری"}
+              </button>
+            </div>
+          </div>
+          <div
+            className="quick-player-add"
+            role="group"
+            aria-label="یاریزانانی پێشوو"
+          >
+            {quickNames.map((saved) => (
+              <button
+                key={saved}
+                type="button"
+                className={editingRecent ? "is-removing" : undefined}
+                aria-label={
+                  editingRecent
+                    ? `سڕینەوەی ${saved} لە پێشووەکان`
+                    : `زیادکردنی ${saved}`
+                }
+                title={saved}
+                onClick={() =>
+                  editingRecent ? removeRecent(saved) : add(saved)
+                }
+              >
+                {!editingRecent && <Plus size={13} />}
+                <span>{saved}</span>
+                {editingRecent && <X size={12} />}
+              </button>
+            ))}
+          </div>
         </div>
       )}
       <div
