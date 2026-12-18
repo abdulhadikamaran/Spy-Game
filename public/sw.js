@@ -18,7 +18,7 @@ const ASSETS_TO_CACHE = [
     // BUILD_ASSETS
 ];
 
-// Install event - cache core assets
+// Install event - cache core assets, then wait for explicit SKIP_WAITING or next cold launch
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
@@ -26,29 +26,34 @@ self.addEventListener('install', (event) => {
             return cache.addAll(ASSETS_TO_CACHE);
         })
     );
-    // Activate immediately
-    self.skipWaiting();
 });
 
-// Activate event - clean old caches
+self.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'SKIP_WAITING') {
+        self.skipWaiting();
+    }
+});
+
+// Activate event - clean old caches and take control
 self.addEventListener('activate', (event) => {
     event.waitUntil(
-        caches.keys().then((cacheNames) => {
-            return Promise.all(
-                cacheNames
-                    .filter((name) => name !== CACHE_NAME)
-                    .map((name) => {
-                        console.log('[SW] Deleting old cache:', name);
-                        return caches.delete(name);
-                    })
-            );
-        })
+        caches
+            .keys()
+            .then((cacheNames) =>
+                Promise.all(
+                    cacheNames
+                        .filter((name) => name !== CACHE_NAME)
+                        .map((name) => {
+                            console.log('[SW] Deleting old cache:', name);
+                            return caches.delete(name);
+                        })
+                )
+            )
+            .then(() => self.clients.claim())
     );
-    // Take control immediately
-    self.clients.claim();
 });
 
-// Fetch event - cache-first strategy for assets, network-first for navigation
+// Fetch event - network-first for navigation, cache-first for static assets
 self.addEventListener('fetch', (event) => {
     const { request } = event;
     const url = new URL(request.url);
@@ -63,17 +68,15 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(
             fetch(request)
                 .then((response) => {
-                    // Cache the new response
-                    const responseClone = response.clone();
-                    caches.open(CACHE_NAME).then((cache) => {
-                        cache.put(request, responseClone);
-                    });
+                    if (response && response.ok) {
+                        const responseClone = response.clone();
+                        caches.open(CACHE_NAME).then((cache) => {
+                            cache.put(request, responseClone);
+                        });
+                    }
                     return response;
                 })
-                .catch(() => {
-                    // If offline, serve from cache
-                    return caches.match('/index.html');
-                })
+                .catch(() => caches.match('/index.html'))
         );
         return;
     }
@@ -86,12 +89,10 @@ self.addEventListener('fetch', (event) => {
             }
 
             return fetch(request).then((response) => {
-                // Don't cache non-successful responses
                 if (!response || response.status !== 200 || response.type !== 'basic') {
                     return response;
                 }
 
-                // Cache the new response
                 const responseClone = response.clone();
                 caches.open(CACHE_NAME).then((cache) => {
                     cache.put(request, responseClone);

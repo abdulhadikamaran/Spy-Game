@@ -4,6 +4,7 @@ import { useGameStore } from "../../store/gameStore";
 import { CloseButton } from "./Design";
 import { CustomIcon } from "./CustomIcon";
 import { useInstallStore } from "../../store/installStore";
+import { useUpdateStore } from "../../store/updateStore";
 
 export function SettingsSheet({
   onClose,
@@ -19,7 +20,12 @@ export function SettingsSheet({
   const motion = usePreferences((s) => s.motion);
   const spyGuessEnabled = useGameStore((s) => s.settings.spyGuessEnabled);
   const installed = useInstallStore((s) => s.installed);
+  const updateAvailable = useUpdateStore((s) => s.updateAvailable);
+  const checkingUpdate = useUpdateStore((s) => s.checking);
+  const applyingUpdate = useUpdateStore((s) => s.applying);
+  const updateStatus = useUpdateStore((s) => s.status);
   const ref = useRef<HTMLElement>(null);
+  useEffect(() => () => useUpdateStore.getState().clearStatus(), []);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement;
     const overflow = document.body.style.overflow;
@@ -178,6 +184,33 @@ export function SettingsSheet({
               <span>دامەزراندنی ئەپ</span>
               <CustomIcon name="chevronLeft" size={17} />
             </button>
+          )}
+          <button
+            className="settings-help"
+            disabled={checkingUpdate || applyingUpdate}
+            onClick={() => {
+              const store = useUpdateStore.getState();
+              if (store.updateAvailable) void store.applyUpdate();
+              else void store.checkForUpdate({ applyWhenReady: true });
+            }}
+          >
+            <CustomIcon name="reset" size={22} />
+            <span>
+              {applyingUpdate
+                ? "نوێدەکرێتەوە…"
+                : checkingUpdate
+                  ? "پشکنین بۆ نوێکردنەوە…"
+                  : "نوێکردنەوە بۆ کۆتا وەشان"}
+            </span>
+            {updateAvailable && !applyingUpdate && (
+              <em className="settings-update-badge">نوێ</em>
+            )}
+            <CustomIcon name="chevronLeft" size={17} />
+          </button>
+          {updateStatus && (
+            <p className="settings-update-status" role="status">
+              {updateStatus}
+            </p>
           )}
           <button className="settings-help" onClick={onHelp}>
             <CustomIcon name="help" size={22} />

@@ -157,6 +157,24 @@
   flex: 1;
   text-align: right;
 }
+.settings-help:disabled {
+  opacity: 0.65;
+}
+.settings-update-badge {
+  font-style: normal;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--look-accent, #e0d9ff) 22%, transparent);
+  color: var(--look-accent, #f0f1f6);
+  font-size: 10px;
+  font-weight: 600;
+}
+.settings-update-status {
+  margin: 8px 0 0;
+  color: #b8bdca;
+  font-size: 11px;
+  line-height: 1.8;
+}
 /* Small chips never sample the scrolling backdrop. Larger panels retain glass. */
 [data-look] .room-player {
   -webkit-backdrop-filter: none;

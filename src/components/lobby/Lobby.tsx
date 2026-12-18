@@ -5,6 +5,7 @@ import { CustomIcon } from "../ui/CustomIcon";
 import { SettingsSheet } from "../ui/SettingsSheet";
 import { InstallPrompt } from "../ui/InstallPrompt";
 import { useInstallStore } from "../../store/installStore";
+import { useUpdateStore } from "../../store/updateStore";
 import { Toast } from "../ui/Toast";
 import { LobbyPlayers } from "./LobbyPlayers";
 import { LobbySettings } from "./LobbySettings";
@@ -12,6 +13,8 @@ export const Lobby: React.FC = () => {
   const players = useGameStore((s) => s.players),
     settings = useGameStore((s) => s.settings),
     start = useGameStore((s) => s.startGame);
+  const updateAvailable = useUpdateStore((s) => s.updateAvailable);
+  const applyingUpdate = useUpdateStore((s) => s.applying);
   const [help, setHelp] = useState(false),
     [message, setMessage] = useState("");
   const helpRef = useRef<HTMLDivElement>(null);
@@ -63,6 +66,23 @@ export const Lobby: React.FC = () => {
           }
         />
         <main className="room-content">
+          {updateAvailable && (
+            <div className="app-update-banner" role="status">
+              <span>وەشانێکی نوێ بەردەستە</span>
+              <button
+                type="button"
+                disabled={applyingUpdate}
+                onClick={() => void useUpdateStore.getState().applyUpdate()}
+              >
+                <CustomIcon name="reset" size={14} />
+                <span>
+                  {applyingUpdate
+                    ? "نوێدەکرێتەوە…"
+                    : "نوێکردنەوە بۆ کۆتا وەشان"}
+                </span>
+              </button>
+            </div>
+          )}
           <div className="room-hero">
             <SpyArt monument />
             <h1>ئامادەن؟</h1>

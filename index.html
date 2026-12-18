@@ -40,21 +40,6 @@
 
   <link rel="preload" as="image" href="/art/spy-monument.webp" fetchpriority="high" />
   <!-- Local Styles -->
-
-  <!-- Register Service Worker -->
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js')
-          .then((reg) => {
-            console.log('[PWA] Service worker registered:', reg.scope);
-          })
-          .catch((err) => {
-            console.log('[PWA] Service worker registration failed:', err);
-          });
-      });
-    }
-  </script>
 </head>
 
 <body>
