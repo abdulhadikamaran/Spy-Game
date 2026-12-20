@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useGameStore } from "../../store/gameStore";
 import { BackNav, PrimaryButton, SpyArt, ku } from "../ui/Design";
 import { bindRolePrivacyEvents } from "../../lib/rolePrivacy";
@@ -9,13 +9,14 @@ export const RevealCard: React.FC = () => {
   const next = useGameStore((s) => s.nextPlayer),
     home = useGameStore((s) => s.resetToLobby);
   const player = players[index];
+  const [canHide, setCanHide] = useState(false);
+  const buzzedFor = useRef<string | null>(null);
   useEffect(() => {
     if (!player) {
       home();
     }
   }, [player, home]);
   const playerId = player?.id;
-  const isImposter = player?.isImposter;
   useEffect(() => {
     if (!playerId) return;
     const conceal = () => {
@@ -25,8 +26,14 @@ export const RevealCard: React.FC = () => {
   }, [playerId]);
   useEffect(() => {
     if (!playerId) return;
-    navigator.vibrate?.(isImposter ? [200, 100, 200] : 50);
-  }, [playerId, isImposter]);
+    if (buzzedFor.current !== playerId) {
+      navigator.vibrate?.(40);
+      buzzedFor.current = playerId;
+    }
+    setCanHide(false);
+    const timer = window.setTimeout(() => setCanHide(true), 400);
+    return () => window.clearTimeout(timer);
+  }, [playerId]);
   if (!player) return null;
   return (
     <div className="design-app">
@@ -75,7 +82,7 @@ export const RevealCard: React.FC = () => {
           )}
         </main>
         <footer className="screen-footer">
-          <PrimaryButton onClick={next}>بیشارەوە</PrimaryButton>
+          <PrimaryButton disabled={!canHide} onClick={next}>بیشارەوە</PrimaryButton>
         </footer>
       </div>
     </div>

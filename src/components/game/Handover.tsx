@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { LockKeyhole } from "../ui/CustomIcon";
 import { useGameStore } from "../../store/gameStore";
 import { BackNav, PrimaryButton, SpyArt, ku } from "../ui/Design";
 export const Handover: React.FC = () => {
@@ -12,7 +11,6 @@ export const Handover: React.FC = () => {
   const reveal = () => {
     if (exiting) return;
     setExiting(true);
-    navigator.vibrate?.(20);
     revealCurrentRole();
   };
   return (
@@ -40,9 +38,6 @@ export const Handover: React.FC = () => {
           </div>
           <div className="handover-art">
             <SpyArt />
-            <span className="art-seal">
-              <LockKeyhole size={17} strokeWidth={1.3} />
-            </span>
           </div>
           <div className="private-instruction">
             <p>

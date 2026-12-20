@@ -709,18 +709,6 @@ input:focus-visible {
   object-fit: contain;
   mask-image: linear-gradient(to bottom, #000 90%, transparent);
 }
-.art-seal {
-  display: grid;
-  place-items: center;
-  position: absolute;
-  bottom: 10px;
-  left: 0;
-  height: 40px;
-  width: 40px;
-  border-radius: 50%;
-  background: #202024;
-  color: #c6c6d1;
-}
 .private-instruction {
   text-align: center;
   padding-top: 12px;
@@ -1155,6 +1143,9 @@ input:focus-visible {
   font-size: 20px;
   font-weight: 650;
   line-height: 1.7;
+}
+.reveal-confirm-dialog.is-compact h2 {
+  margin-bottom: 22px;
 }
 .reveal-confirm-dialog p {
   font-size: 12px;

@@ -63,7 +63,6 @@ export function BackNav({
         <RevealConfirmation
           icon="home"
           title="لە یارییەکە دەچیتە دەرەوە؟"
-          description="ئەم دەورە کۆتایی دێت. ناوەکان و ڕێکخستنەکان دەمێننەوە."
           confirmLabel="گەڕانەوە بۆ سەرەتا"
           onCancel={cancelExit}
           onConfirm={onBack}

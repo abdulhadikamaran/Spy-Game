@@ -15,7 +15,7 @@ export const RevealConfirmation: React.FC<Props> = ({
   onCancel,
   onConfirm,
   title = "سیخوڕەکان ئاشکرا بکەین؟",
-  description = "وشەکە و ڕۆڵەکان پیشان دەدرێن.",
+  description,
   confirmLabel = "ئاشکراکردن",
   icon = "eye",
   children,
@@ -33,11 +33,11 @@ export const RevealConfirmation: React.FC<Props> = ({
   return (
     <div className="reveal-confirm-backdrop" onClick={onCancel}>
       <div
-        className="reveal-confirm-dialog"
+        className={`reveal-confirm-dialog${description ? "" : " is-compact"}`}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={`${id}-title`}
-        aria-describedby={`${id}-description`}
+        aria-describedby={description ? `${id}-description` : undefined}
         ref={ref}
         onClick={(e) => e.stopPropagation()}
       >
@@ -45,7 +45,7 @@ export const RevealConfirmation: React.FC<Props> = ({
           <CustomIcon name={icon} size={29} />
         </span>
         <h2 id={`${id}-title`}>{title}</h2>
-        <p id={`${id}-description`}>{description}</p>
+        {description && <p id={`${id}-description`}>{description}</p>}
         {children}
         <button
           className="primary-action"

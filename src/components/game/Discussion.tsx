@@ -2,8 +2,6 @@ import React, { useCallback, useState } from "react";
 import { useGameStore } from "../../store/gameStore";
 import { BackNav, PrimaryButton, SpyArt } from "../ui/Design";
 import { RevealConfirmation } from "../ui/RevealConfirmation";
-import { usePreferences } from "../../store/preferencesStore";
-import { X } from "../ui/CustomIcon";
 export const Discussion: React.FC = () => {
   const home = useGameStore((s) => s.resetToLobby);
   const revealResults = useGameStore((s) => s.revealResults);
@@ -12,7 +10,6 @@ export const Discussion: React.FC = () => {
   );
   const [confirm, setConfirm] = useState(false);
   const cancel = useCallback(() => setConfirm(false), []);
-  const hintDismissed = usePreferences((s) => s.discussionHintDismissed);
   const spyGuessEnabled = useGameStore((s) => s.roundSpyGuessEnabled);
   const [guessOpen, setGuessOpen] = useState(false);
   const [guess, setGuess] = useState("");
@@ -30,19 +27,6 @@ export const Discussion: React.FC = () => {
             <div className="discussion-starter">
               <span>دەستپێکەری گفتوگۆ</span>
               <strong dir="auto">{startingPlayer.name}</strong>
-            </div>
-          )}
-          {!hintDismissed && (
-            <div className="discussion-hint">
-              <span>پرسیار بکەن، بەڵام وشەکە مەڵێن.</span>
-              <button
-                aria-label="داخستنی ئامۆژگاری"
-                onClick={() =>
-                  usePreferences.getState().dismissDiscussionHint()
-                }
-              >
-                <X size={16} />
-              </button>
             </div>
           )}
         </main>
