@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from "react";
 import { themes, usePreferences } from "../../store/preferencesStore";
-import { useGameStore } from "../../store/gameStore";
 import { CloseButton } from "./Design";
 import { CustomIcon } from "./CustomIcon";
 import { useInstallStore } from "../../store/installStore";
@@ -19,7 +18,6 @@ export function SettingsSheet({
   const theme = usePreferences((s) => s.theme);
   const effects = usePreferences((s) => s.effects);
   const motion = usePreferences((s) => s.motion);
-  const spyGuessEnabled = useGameStore((s) => s.settings.spyGuessEnabled);
   const installed = useInstallStore((s) => s.installed);
   const updateAvailable = useUpdateStore((s) => s.updateAvailable);
   const checkingUpdate = useUpdateStore((s) => s.checking);
@@ -120,29 +118,6 @@ export function SettingsSheet({
                 کەمکردنەوە
               </button>
             </div>
-          </section>
-          <section className="settings-section" aria-labelledby="rules-title">
-            <h3 id="rules-title">یاسای ئارەزوومەندانە</h3>
-            <button
-              className="settings-rule-toggle"
-              role="switch"
-              aria-checked={Boolean(spyGuessEnabled)}
-              aria-label="گومانی کۆتایی سیخوڕ"
-              onClick={() =>
-                useGameStore
-                  .getState()
-                  .setSettings({ spyGuessEnabled: !spyGuessEnabled })
-              }
-            >
-              <span>گومانی کۆتایی سیخوڕ</span>
-              <span className="rule-switch-track" aria-hidden="true">
-                <i />
-              </span>
-            </button>
-            <p>
-              پێش ئاشکراکردن، تیمی سیخوڕ یەک هەوڵی هاوبەش بۆ گومانی وشەکە دەدات.
-              ئەگەر ڕاست بێت، دەباتەوە.
-            </p>
           </section>
           {!installed && (
             <button className="settings-help" onClick={onInstall}>

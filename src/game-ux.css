@@ -10,24 +10,9 @@
   color: #9ea4b4;
   font-size: 10.5px;
 }
-.quick-player-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.quick-player-actions > button {
-  border: 0;
-  background: none;
-  padding: 2px 4px;
-  color: #c7ccd9;
-  font-size: 10.5px;
-  font-weight: 500;
-}
-.quick-player-actions > button[aria-pressed="true"] {
-  color: var(--look-accent, #e0d9ff);
-}
-.quick-player-actions > .quick-player-clear {
-  color: #f0a4a4;
+.quick-player-hint {
+  color: #aeb3c0;
+  font-size: 9px;
 }
 .quick-player-add {
   display: flex;
@@ -54,7 +39,7 @@
     background 0.15s ease,
     border-color 0.15s ease;
 }
-.quick-player-add > button.is-removing {
+.quick-player-add > button.is-holding {
   border-color: #f0a4a440;
   background: #f0a4a412;
   color: #f5d0d0;
@@ -192,84 +177,6 @@
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
   overscroll-behavior: contain;
-}
-.spy-guess-field {
-  display: block;
-  margin: 0 0 20px;
-  text-align: right;
-  color: #c3c7d4;
-  font-size: 12px;
-}
-.spy-guess-field > span {
-  display: block;
-  margin-bottom: 8px;
-}
-.spy-guess-field input {
-  width: 100%;
-  min-height: 48px;
-  border: 1px solid #ffffff25;
-  border-radius: 12px;
-  padding: 10px 12px;
-  color: #f4f5fa;
-  background: #0003;
-  font-size: 16px;
-}
-.spy-guess-field input:focus {
-  border-color: #d1d4f5;
-}
-.spy-guess-result {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 15px;
-  color: #d3d6e1;
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-.spy-guess-result > strong {
-  font-size: 16px;
-  color: #e0d9f5;
-  font-weight: 600;
-}
-.spy-guess-result b {
-  font-weight: 500;
-}
-.settings-rule-toggle {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #ffffff12;
-  border-radius: 13px;
-  background: #ffffff05;
-  color: #e0e3ed;
-  font-size: 12px;
-  text-align: right;
-}
-.rule-switch-track {
-  display: block;
-  width: 36px;
-  height: 22px;
-  border-radius: 15px;
-  padding: 3px;
-  background: #ffffff1c;
-  flex-shrink: 0;
-}
-.rule-switch-track > i {
-  display: block;
-  height: 16px;
-  width: 16px;
-  border-radius: 50%;
-  background: #e0e1e7;
-}
-.settings-rule-toggle[aria-checked="true"] .rule-switch-track {
-  background: #c4c2e7;
-}
-.settings-rule-toggle[aria-checked="true"] .rule-switch-track > i {
-  background: #252536;
-  transform: translateX(-14px);
 }
 @media (max-width: 360px) {
   .room-content:has(.quick-player-add) .room-hero {

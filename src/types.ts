@@ -28,5 +28,4 @@ export interface GameSettings {
   wordSource: WordSource; // Replaces useCustomPack
   customWords: string[];
   spiesCount: number;
-  spyGuessEnabled: boolean;
 }

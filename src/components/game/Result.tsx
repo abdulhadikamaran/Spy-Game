@@ -6,8 +6,6 @@ export const Result: React.FC = () => {
     word = useGameStore((s) => s.currentWord);
   const home = useGameStore((s) => s.resetToLobby),
     restart = useGameStore((s) => s.restartSameSettings);
-  const guess = useGameStore((s) => s.spyGuess);
-  const guessCorrect = useGameStore((s) => s.spyGuessCorrect);
   return (
     <div className="design-app">
       <div className="result-screen result-visible">
@@ -33,16 +31,6 @@ export const Result: React.FC = () => {
                 </small>
               )}
             </div>
-            {guess !== null && (
-              <div className="spy-guess-result" role="status">
-                <strong>
-                  {guessCorrect ? "سیخوڕەکان بردیانەوە" : "گومانەکە هەڵە بوو"}
-                </strong>
-                <span>
-                  گومانی سیخوڕ: <b dir="auto">{guess}</b>
-                </span>
-              </div>
-            )}
           </div>
         </main>
         <footer className="screen-footer">

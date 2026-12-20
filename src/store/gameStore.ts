@@ -2,7 +2,6 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { GamePhase, Player, WordItem, GameSettings, WordSource } from "../types";
 import { CATEGORIES } from "../data/wordPacks";
-import { isCorrectSpyGuess } from "../lib/spyGuess";
 
 const VALID_WORD_SOURCES: readonly WordSource[] = ["SYSTEM", "CUSTOM", "MIXED"];
 
@@ -90,9 +89,6 @@ interface GameState {
   currentPlayerIndex: number;
   startingPlayerIndex: number | null;
   roleHiddenForPrivacy: boolean;
-  roundSpyGuessEnabled: boolean;
-  spyGuess: string | null;
-  spyGuessCorrect: boolean | null;
 
   // Persisted State
   players: Player[];
@@ -115,7 +111,6 @@ interface GameState {
   nextPlayer: () => void;
   hidePrivateRole: () => void;
   revealResults: () => void;
-  finishWithSpyGuess: (guess: string) => void;
   resetToLobby: () => void;
   restartSameSettings: () => void;
   clearRecentPlayers: () => void;
@@ -132,16 +127,12 @@ export const useGameStore = create<GameState>()(
       currentPlayerIndex: 0,
       startingPlayerIndex: null,
       roleHiddenForPrivacy: false,
-      roundSpyGuessEnabled: false,
-      spyGuess: null,
-      spyGuessCorrect: null,
       recentPlayers: [],
       settings: {
         categoryIds: ["general"],
         wordSource: "SYSTEM",
         customWords: [],
         spiesCount: 1,
-        spyGuessEnabled: false,
       },
       usedWords: {},
       packModifications: {},
@@ -347,9 +338,6 @@ export const useGameStore = create<GameState>()(
           currentPlayerIndex: 0,
           startingPlayerIndex: Math.floor(Math.random() * totalPlayers),
           roleHiddenForPrivacy: false,
-          roundSpyGuessEnabled: Boolean(settings.spyGuessEnabled),
-          spyGuess: null,
-          spyGuessCorrect: null,
           recentPlayers: newRecents,
           usedWords: nextUsedWords,
         });
@@ -384,24 +372,6 @@ export const useGameStore = create<GameState>()(
         }
       },
 
-      finishWithSpyGuess: (guess) => {
-        const state = get();
-        const value = guess.trim();
-        if (
-          state.phase !== GamePhase.PLAYING ||
-          !state.roundSpyGuessEnabled ||
-          state.spyGuess !== null ||
-          !state.currentWord ||
-          !value
-        )
-          return;
-        set({
-          spyGuess: value,
-          spyGuessCorrect: isCorrectSpyGuess(value, state.currentWord),
-          phase: GamePhase.RESULT,
-        });
-      },
-
       resetToLobby: () =>
         set((state) => ({
           phase: GamePhase.LOBBY,
@@ -412,9 +382,6 @@ export const useGameStore = create<GameState>()(
           currentPlayerIndex: 0,
           startingPlayerIndex: null,
           roleHiddenForPrivacy: false,
-          roundSpyGuessEnabled: false,
-          spyGuess: null,
-          spyGuessCorrect: null,
         })),
 
       restartSameSettings: () => {
@@ -472,7 +439,6 @@ export const useGameStore = create<GameState>()(
               sanitizeStringArray(savedSettings.customWords),
             ),
             spiesCount,
-            spyGuessEnabled: Boolean(savedSettings.spyGuessEnabled),
           },
           usedWords: sanitizeUsedWords(persisted.usedWords),
           packModifications: sanitizePackModifications(
@@ -491,7 +457,6 @@ export const useGameStore = create<GameState>()(
           wordSource: state.settings.wordSource,
           customWords: state.settings.customWords,
           spiesCount: state.settings.spiesCount,
-          spyGuessEnabled: Boolean(state.settings.spyGuessEnabled),
         },
         usedWords: state.usedWords,
         packModifications: state.packModifications,
